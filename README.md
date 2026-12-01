@@ -18,6 +18,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 | `hooks/test-patch-claude-mem-quota.sh` | Test for that hook: `bash ~/.claude/hooks/test-patch-claude-mem-quota.sh` prints `ALL PASS` |
 | `hooks/claude-mem-account-switch.sh` | SessionStart and UserPromptSubmit hook: when teamclaude's current account changes, clears claude-mem's quota pause and restarts the worker once (self-authored) |
 | `hooks/test-claude-mem-account-switch.sh` | Test for that hook: prints `ALL PASS` |
+| `.github/workflows/update-audit.yml`, `audit/` | Weekly audit-only CI (Mondays 06:00 UTC + manual): lists pending updates for plugins, CLIs and pinned skills as one labelled issue; no installs, no SkillSpector. `audit/audit.mjs`, `inventory.json`, `baseline.json`, `snapshot.sh` (run after plugin updates); reference in `docs/update-audit-ci.md` (self-authored) |
 | `.claude/settings.json` | Project settings for this repo only: `worktree.bgIsolation: "none"`, so background sessions edit `main` in place |
 | `.claude/CLAUDE.md` | Rules for this repo only: edit on `main`, never commit; only `/dotfiles-release` commits |
 | `skills/cleanup-session-codebase/` | `/cleanup-session-codebase` skill (self-authored) |

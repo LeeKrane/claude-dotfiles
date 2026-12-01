@@ -1,0 +1,187 @@
+{
+ "nixRepo": "LeeKrane/nixos-dotfiles",
+ "components": [
+  {
+   "id": "superpowers",
+   "kind": "tag",
+   "repo": "obra/superpowers",
+   "tagPrefix": "v",
+   "plugin": "superpowers@superpowers-dev",
+   "impact": "Plan/brainstorm output changes; CLAUDE.md skill order; hooks/require-ponytail.sh reads Skill transcript entries."
+  },
+  {
+   "id": "caveman",
+   "kind": "tag",
+   "repo": "JuliusBrussee/caveman",
+   "tagPrefix": "v",
+   "plugin": "caveman@caveman",
+   "impact": "settings.json skillOverrides for caveman:*; Go trim-2 proxy is separate from the plugin."
+  },
+  {
+   "id": "claude-mem",
+   "kind": "tag",
+   "repo": "thedotmack/claude-mem",
+   "tagPrefix": "v",
+   "plugin": "claude-mem@thedotmack",
+   "impact": "hooks/patch-claude-mem-quota.sh anchor; telemetry vs DO_NOT_TRACK in settings.json; skillOverrides.",
+   "anchorFile": "plugin/scripts/worker-service.cjs",
+   "anchor": "/^session limit reached\\b/.test("
+  },
+  {
+   "id": "impeccable",
+   "kind": "tag",
+   "repo": "pbakaus/impeccable",
+   "tagPrefix": "skill-v",
+   "plugin": "impeccable@impeccable",
+   "impact": "Must stay disabled in settings.json enabledPlugins."
+  },
+  {
+   "id": "watermarks-remover",
+   "kind": "tag",
+   "repo": "guillaumemeyer/watermarks-remover",
+   "tagPrefix": "v",
+   "plugin": "watermarks-remover@watermarks-remover",
+   "impact": "PostToolUse hook behaviour (CLAUDE.md File writes rule)."
+  },
+  {
+   "id": "security-guidance",
+   "kind": "path",
+   "repo": "anthropics/claude-plugins-official",
+   "path": "plugins/security-guidance",
+   "plugin": "security-guidance@claude-plugins-official",
+   "impact": "Version string may not change between commits."
+  },
+  {
+   "id": "skill-creator",
+   "kind": "path",
+   "repo": "anthropics/claude-plugins-official",
+   "path": "plugins/skill-creator",
+   "plugin": "skill-creator@claude-plugins-official",
+   "impact": "Disabled."
+  },
+  {
+   "id": "teamclaude",
+   "kind": "nix-npm",
+   "npm": "@karpeleslab/teamclaude",
+   "nix": "pkgs/teamclaude/package.nix",
+   "impact": "hooks/claude-mem-account-switch.sh:12 reads .currentAccount; quota patch overlap; SETUP.md version pin."
+  },
+  {
+   "id": "caveman-cli",
+   "kind": "nix-npm",
+   "npm": "@caveman-ai/cli",
+   "nix": "pkgs/caveman-cli/package.nix",
+   "impact": "Plugin version and CLI version move separately."
+  },
+  {
+   "id": "codegraph",
+   "kind": "nix-gh",
+   "repo": "colbymchenry/codegraph",
+   "nix": "pkgs/codegraph/package.nix",
+   "impact": "Never run codegraph install: it overwrites the compressed CLAUDE.md block."
+  },
+  {
+   "id": "skillspector",
+   "kind": "nix-gh",
+   "repo": "NVIDIA/SkillSpector",
+   "nix": "pkgs/skillspector/package.nix",
+   "tagPrefix": "v",
+   "impact": "skill-scout security gate."
+  },
+  {
+   "id": "claude-code",
+   "kind": "claude-code",
+   "nix": "pkgs/claude-code/manifest.zst.json",
+   "impact": "Hook events and settings keys used in settings.json; fish wrapper."
+  },
+  {
+   "id": "skill:mattpocock pinned copies",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills",
+   "impact": "to-spec, to-tickets, implement, implement-spec, spec-review, improve-codebase-architecture, teach, to-questionnaire, wizard, codebase-design carry local edits; upstream implement commits before review (conflicts with no-commit rule)."
+  },
+  {
+   "id": "skill:domain-modeling",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/engineering/domain-modeling",
+   "impact": "Upstream renamed CONTEXT.md to GLOSSARY.md."
+  },
+  {
+   "id": "skill:grilling",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/productivity/grilling",
+   "impact": ""
+  },
+  {
+   "id": "skill:wayfinder",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/engineering/wayfinder",
+   "impact": "Local edit: research subagents pinned to sonnet."
+  },
+  {
+   "id": "skill:setup-matt-pocock-skills",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/engineering/setup-matt-pocock-skills",
+   "impact": ""
+  },
+  {
+   "id": "skill:prototype",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/engineering/prototype",
+   "impact": ""
+  },
+  {
+   "id": "skill:handoff",
+   "kind": "path",
+   "repo": "mattpocock/skills",
+   "path": "skills/productivity/handoff",
+   "impact": ""
+  },
+  {
+   "id": "skill:technical-writing",
+   "kind": "path",
+   "repo": "cursor/plugins",
+   "path": "pstack/skills/technical-writing",
+   "impact": "Upstream condensed the text."
+  },
+  {
+   "id": "skill:blast-radius",
+   "kind": "path",
+   "repo": "cursor/plugins",
+   "path": "pstack/skills/blast-radius",
+   "impact": ""
+  },
+  {
+   "id": "skill:unslop",
+   "kind": "path",
+   "repo": "cursor/plugins",
+   "path": "pstack/skills/unslop",
+   "impact": "Local edit: narrowed description."
+  },
+  {
+   "id": "skill:council-review",
+   "kind": "path",
+   "repo": "ngmeyer/skills",
+   "path": "skills/productivity/council-review",
+   "impact": "Local edit: Devil's Advocate pinned to opus."
+  },
+  {
+   "id": "skill:ponytail",
+   "kind": "path",
+   "repo": "DietrichGebert/ponytail",
+   "path": "skills/ponytail",
+   "impact": "Core skill only; plugin hooks deliberately not installed."
+  }
+ ],
+ "unverifiable": [
+  "claude.ai Linear connector (hosted, unversioned)",
+  "claude.ai Claude Docs connector (hosted, unversioned)",
+  "local-origin skills and vendor/ (no upstream tracked)"
+ ]
+}

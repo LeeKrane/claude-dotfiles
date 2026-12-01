@@ -1,0 +1,40 @@
+{
+  "note": "Last-audited state. Plugin and path pins are machine-local facts; refresh with audit/snapshot.sh (plugins) or edit by hand (skill pins).",
+  "plugins": {
+    "superpowers": {
+      "version": "7.0.2"
+    },
+    "caveman": {
+      "version": "5.1.0"
+    },
+    "claude-mem": {
+      "version": "17.1.1"
+    },
+    "impeccable": {
+      "version": "4.12.1"
+    },
+    "watermarks-remover": {
+      "version": "0.7.0"
+    },
+    "security-guidance": {
+      "sha": "d586c3f10a8c"
+    },
+    "skill-creator": {
+      "sha": "d9e78ca5fbf5"
+    }
+  },
+  "pins": {
+    "skill:mattpocock pinned copies": "d65391149dbb",
+    "skill:domain-modeling": "3216582",
+    "skill:grilling": "85f83d3",
+    "skill:wayfinder": "3216582",
+    "skill:setup-matt-pocock-skills": "5c89081",
+    "skill:prototype": "3216582",
+    "skill:handoff": "d28dfdc",
+    "skill:technical-writing": "b047069",
+    "skill:blast-radius": "e46364b",
+    "skill:unslop": "99559f2",
+    "skill:council-review": "7f0efc9",
+    "skill:ponytail": "96608e0"
+  }
+}

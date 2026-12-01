@@ -19,6 +19,11 @@
 !.claude/settings.json
 !.claude/CLAUDE.md
 
+!.github/
+!.github/**
+!audit/
+!audit/**
+
 !commands/
 !docs/
 !docs/**
