@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v44 — 2026-12-01
+
+Statusline ctx color now follows `autoCompactWindow` from `settings.json` instead of a hardcoded 300K: green below 70% of the window, gold from 70%, red from 100% (falls back to the model's context window when the key is unset). The bar and the `NNNK/<window>K` label use the same window. `statusline-command.sh` reads `autoCompactWindow` on every render. No settings, hook, plugin or MCP changes.
+
 ## v43 — 2026-12-01
 
 New weekly audit-only CI: `.github/workflows/update-audit.yml` (Mondays 06:00 UTC plus manual dispatch) runs `audit/audit.mjs` over `audit/inventory.json` and `audit/baseline.json`, runs the `hooks/test-*.sh` suites, and files one labelled GitHub issue plus a 30-day artifact listing pending updates for plugins, Nix-pinned CLIs and pinned skills. It installs nothing and runs no SkillSpector scan. `audit/snapshot.sh` refreshes `baseline.json` from `installed_plugins.json`; run it after each plugin update. Design in `docs/update-audit-ci.md`. `.gitignore` whitelists `.github/` and `audit/`. Plugins updated at user scope: `superpowers@superpowers-dev` 6.4.1 to 7.0.2, `caveman@caveman` 4.2.0 to 5.1.0, `impeccable@impeccable` 4.11.1 to 4.12.1 (still disabled globally). On other machines: `git pull`, then `claude plugin marketplace update` for `superpowers-dev`, `caveman` and `impeccable`, then `claude plugin update` for those three; restart Claude Code. No settings, hook or MCP changes.
