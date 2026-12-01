@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v42 — 2026-12-01
+
+New self-authored hooks wired in `settings.json`. `hooks/inject-advisor.sh` (UserPromptSubmit, SubagentStart) adds a "call advisor on non-trivial work" instruction to the main session and subagents; `hooks/log-advisor.sh` (Stop, SubagentStop) appends per-turn advisor metrics to `state/advisor-metrics.jsonl` (untracked; Phase 1 measurement, review after 2026-12-07; design in `docs/superpowers/`, now tracked via `.gitignore`). New `hooks/claude-mem-account-switch.sh` (SessionStart, UserPromptSubmit) clears claude-mem's quota pause and restarts the worker once when teamclaude's current account changes. `hooks/patch-claude-mem-quota.sh` rewritten: it no longer raises thresholds and cooldowns (claude-mem 17 ships sane ones) and instead makes the quota classifier treat teamclaude's "temporarily limiting requests" reply as a quota pause. `settings.json`: plugin `impeccable@impeccable` disabled globally (`enabledPlugins: false`; enable per project). `statusline-command.sh` ctx bar is now a 10-segment gauge of the 300K autocompact window with a `NNNK/300K` label, replacing the `┆` 30% marker. README and SETUP updated (tests, hook tables, plugin count). Needs bash, jq, flock, curl, teamclaude (already required). Nothing to install beyond the `git pull`; restart Claude Code to load the hooks; `claude plugin disable impeccable@impeccable` is already applied by `settings.json`.
+
 ## v41 — 2026-11-28
 
 New custom output style `output-styles/minimal.md` ("Minimal": answer only what was asked, no recaps, one "Note:" line max, full detail on request; CLAUDE.md and caveman voice win over it). `settings.json` `outputStyle` changed from `Concise` to `Minimal`. `.gitignore` whitelists `output-styles/` so the style is tracked. `statusline-command.sh` ctx bar gained a dashed `┆` marker at 30% (the 300K autocompress point of a 1M window). No plugin, MCP or hook changes. Nothing to install on other machines beyond the `git pull`; restart Claude Code to pick up the style.

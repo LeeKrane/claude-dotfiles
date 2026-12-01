@@ -1,33 +1,20 @@
 #!/usr/bin/env bash
-# SessionStart hook: stop claude-mem from pausing itself near a subscription limit.
-#
-# claude-mem's worker aborts the observer at 92-95% of a Claude usage window and
-# then waits 30 minutes before it retries. With several subscriptions to switch
-# between, that pause is wrong. This patch:
-#   - raises the utilization thresholds and the 5-hour grace buffer above 100%,
-#     so only a real "rejected" status from the provider stops the observer;
-#   - cuts the cooldown after a rejection from 30 to 2 minutes, so the retry
-#     picks up the account you switched to.
-# The patterns match values, not minified names, so they survive plugin updates.
-# A build that no longer matches is left alone. The worker restarts only when a
-# file changed.
+# SessionStart hook: make claude-mem's quota classifier treat a teamclaude gateway
+# "temporarily limiting requests" reply as a quota pause instead of a retry loop.
+# claude-mem 17 already has stock thresholds, 30-minute cooldown, quiet libsecret and a
+# pinned chroma; claude-mem-account-switch.sh clears the pause when the account changes.
+# The pattern matches a value, not a minified name. A build that no longer matches, or a
+# result that fails node --check, is left alone. The worker restarts only on a change.
 
 root="${CLAUDE_MEM_PATCH_ROOT:-$HOME/.claude/plugins/cache}"
-ident='[A-Za-z_$][A-Za-z0-9_$]*'
-thresholds='\{five_hour:\.[0-9]+,seven_day_opus:\.[0-9]+,seven_day_sonnet:\.[0-9]+,seven_day:\.[0-9]+,overage:\.[0-9]+\}'
-grace="(=900\\*1e3,${ident}=)\\.[0-9]+"
-cooldown="(${ident}=)30\\*6e4,(${ident}=5\\*6e4,)"
+anchor='(/\^session limit reached\\b/\.test\(([A-Za-z_$][A-Za-z0-9_$]*)\)\|\|)'
 
 changed=0
 for f in "$root"/*/claude-mem/*/scripts/worker-service.cjs; do
   [ -f "$f" ] || continue
-  grep -qE "$thresholds|$grace|$cooldown" "$f" || continue
-  tmp=$(mktemp) || continue
-  if sed -E \
-    -e "s/$thresholds/{five_hour:2,seven_day_opus:2,seven_day_sonnet:2,seven_day:2,overage:2}/" \
-    -e "s/$grace/\\12/" \
-    -e "s/$cooldown/\\12*6e4,\\2/" \
-    "$f" > "$tmp"; then
+  grep -q 'temporarily limiting requests' "$f" && continue
+  tmp=$(mktemp --suffix=.cjs) || continue
+  if sed -E "s#$anchor#\\1/temporarily limiting requests/.test(\\2)||#" "$f" > "$tmp" && ! cmp -s "$f" "$tmp" && node --check "$tmp" 2>/dev/null; then
     command cat "$tmp" > "$f" && changed=1 && echo "patched $f"
   fi
   rm -f "$tmp"

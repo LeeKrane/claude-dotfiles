@@ -8,13 +8,16 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 |---|---|
 | `CLAUDE.md` | Global instructions loaded into every session |
 | `settings.json` | Permissions, hooks, model, statusline, plugins |
-| `statusline-command.sh` | Statusline script (model, context fill with a `┆` mark at 30% (300K autocompress), 5h/7d limits with ↻ reset times, pace-aware 7d color, prompt-cache flame/snowflake) |
+| `statusline-command.sh` | Statusline script (model, context fill as a 10-segment bar of the 300K autocompact window (full = compaction, label `NNNK/300K`), 5h/7d limits with ↻ reset times, pace-aware 7d color, prompt-cache flame/snowflake) |
 | `output-styles/minimal.md` | Custom `Minimal` output style selected by `outputStyle` in `settings.json` (self-authored) |
 | `hooks/block-env-access.sh` | PreToolUse Bash hook that blocks commands touching `.env` files (self-authored) |
 | `hooks/test-block-env-access.sh` | Test for that hook: `bash ~/.claude/hooks/test-block-env-access.sh` prints `ALL PASS` |
 | `hooks/require-ponytail.sh`, `hooks/inject-ponytail-agent.sh` | PreToolUse hooks: deny code-file edits until `ponytail` is loaded; append a ponytail line to subagent prompts (self-authored; tests `test-require-ponytail.sh`, `test-inject-ponytail-agent.sh` print `ALL PASS`) |
-| `hooks/patch-claude-mem-quota.sh` | SessionStart hook that patches claude-mem's worker so it stops pausing near a usage limit (self-authored) |
+| `hooks/inject-advisor.sh`, `hooks/log-advisor.sh`, `hooks/test-inject-advisor.sh`, `hooks/test-log-advisor.sh` | Advisor measurement hooks (never block): inject a "call advisor on non-trivial work" instruction into the main session and subagents; log per-turn counts to `state/advisor-metrics.jsonl` (self-authored; tests print `ALL PASS`). Design: `docs/superpowers/specs/2026-11-30-advisor-hooks-design.md` |
+| `hooks/patch-claude-mem-quota.sh` | SessionStart hook that makes claude-mem's quota classifier treat a gateway "temporarily limiting requests" reply as a quota pause (self-authored) |
 | `hooks/test-patch-claude-mem-quota.sh` | Test for that hook: `bash ~/.claude/hooks/test-patch-claude-mem-quota.sh` prints `ALL PASS` |
+| `hooks/claude-mem-account-switch.sh` | SessionStart and UserPromptSubmit hook: when teamclaude's current account changes, clears claude-mem's quota pause and restarts the worker once (self-authored) |
+| `hooks/test-claude-mem-account-switch.sh` | Test for that hook: prints `ALL PASS` |
 | `.claude/settings.json` | Project settings for this repo only: `worktree.bgIsolation: "none"`, so background sessions edit `main` in place |
 | `.claude/CLAUDE.md` | Rules for this repo only: edit on `main`, never commit; only `/dotfiles-release` commits |
 | `skills/cleanup-session-codebase/` | `/cleanup-session-codebase` skill (self-authored) |
@@ -57,7 +60,8 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 - `permissions.deny`: Read/Grep on `node_modules/`, `.nuxt/`, `.output/`, `dist/`, `.data/`, `.cache/`; Read/Edit/Grep on `**/.env` and `**/.env.*` (this also blocks the Read tool on `.env.example`; deny rules allow no exceptions)
 - `permissions.defaultMode`: `auto` — safety classifier approves routine actions instead of prompting; falls back to default mode with a notice where auto mode is unavailable
 - `model`: `sonnet` (Sonnet 5.5, native 1M context)
-- `advisorModel`: `opus` (Sonnet executes, Opus 5.5 advises through the server-side advisor tool; Claude Code injects its own when-to-call instructions, so CLAUDE.md has no advisor rule)
+- `advisorModel`: `opus` (Sonnet executes, Opus 5.5 advises through the server-side advisor tool; Claude Code injects its own when-to-call instructions, so CLAUDE.md has no advisor rule; Sonnet never called it unprompted, so `hooks/inject-advisor.sh` reminds every session and subagent and `hooks/log-advisor.sh` measures compliance)
+  - Phase 1 measurement runs from 2026-11-30; review `state/advisor-metrics.jsonl` after 2026-12-07 (spec, Phase 2 rules).
 - `autoCompactWindow`: `300000` (auto-compact budgets against 300K, not the 1M window; applies to every launch, `claude-plain` included)
 - `outputStyle`: `Minimal` (custom style in `output-styles/minimal.md`: answers only what was asked, no recaps or background, one `Note:` line max, detail on request)
 - `modelSettings`: pins Opus 5.5 effort to `medium` (its default; set via `/model`; applies when Opus runs as a sub-agent or after `/model opus`)
@@ -70,11 +74,14 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 
 | Hook | Command | Purpose | Needs |
 |---|---|---|---|
-| SessionStart | `bash ~/.claude/hooks/patch-claude-mem-quota.sh` | Patches every cached claude-mem `worker-service.cjs`: usage thresholds and the 5-hour grace buffer go above 100%, so only a real provider rejection stops the observer, and the cooldown after a rejection drops from 30 to 2 minutes. Leaves non-matching builds alone; restarts the worker only when a file changed. Re-applies after plugin updates | bash, sed, jq, curl |
+| SessionStart | `bash ~/.claude/hooks/patch-claude-mem-quota.sh; bash ~/.claude/hooks/claude-mem-account-switch.sh` | Makes claude-mem's quota classifier treat a gateway "temporarily limiting requests" reply as a quota pause, then clears that pause when teamclaude changes account |
+| UserPromptSubmit | `bash ~/.claude/hooks/claude-mem-account-switch.sh` | Reads `teamclaude status --json` `.currentAccount`; on a change (first run counts) deletes `~/.claude-mem/quota-cooldown.json`, resets `quotaCooldown` and `lastError*` in `observer-health.json`, and restarts the worker once. No-op when teamclaude does not answer | bash, jq, flock, curl, teamclaude |
 | UserPromptSubmit | `codegraph prompt-hook` | Injects CodeGraph context into the prompt | codegraph |
 | PreToolUse (Bash) | `rtk hook claude` | Rewrites Bash calls through RTK for compact output | rtk |
 | PreToolUse (Bash) | `bash ~/.claude/hooks/block-env-access.sh` | Blocks (exit 2) commands that touch `.env`, `.env.*` or `.env*`; allows `.env.example`/`.sample`/`.template`/`.tpl`/`.dist` and `.envrc`. Matches command text only, so obfuscated paths get through | bash, jq |
 | PreToolUse (Edit, Write, NotebookEdit) | `bash ~/.claude/hooks/require-ponytail.sh` | Blocks (exit 2) edits of code files until the transcript shows a `Skill` call for `ponytail` or a `/ponytail` command; the load must be its own call before the edit. Edits made through REPL `write()`/`edit()` and `tools.Write` fire as ordinary Write/Edit calls, so they are covered. Subagent calls pass; a missing transcript file allows the edit. A `/compact` closes the gate again until the next load. Saying "stop ponytail" or "normal mode" in a message opens it (the skill's own off phrases). Remove the hook entry to disable it for good | bash, jq |
+| UserPromptSubmit, SubagentStart | `bash ~/.claude/hooks/inject-advisor.sh` | Adds one instruction as context: call `advisor` before the first tool and before finishing when the task is non-trivial; skipped for Explore, Plan, claude-code-guide, statusline-setup, investigators, reviewers and builders | jq |
+| Stop, SubagentStop | `bash ~/.claude/hooks/log-advisor.sh` | Appends one JSON row per turn to `state/advisor-metrics.jsonl` (untracked): `turn`, `mutations`, `tools`, `advisor`, `advisor_before_first_mutation`. Subagents are read from `agent_transcript_path`. Never blocks; waits 1 s once if edits were made and no advisor call is visible yet | jq |
 | PreToolUse (Agent) | `bash ~/.claude/hooks/inject-ponytail-agent.sh` | Appends a ponytail line to prompts of agents that may write code (skips Explore, Plan, claude-code-guide, statusline-setup, investigators, reviewers, `isolation: remote`) and prompts that already say "follow ponytail". Rewrites the input only; it sets no permission decision, so prompts and the auto-mode check still apply (verified in default and auto mode) | bash, jq |
 
 ### Plugins
@@ -84,7 +91,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 | `caveman@caveman` | JuliusBrussee/caveman | Ultra-compressed communication mode |
 | `superpowers@superpowers-dev` | obra/superpowers | Core skills library: TDD, debugging, collaboration patterns |
 | `claude-mem@thedotmack` | thedotmack/claude-mem | Persists context/memory across sessions |
-| `impeccable@impeccable` | pbakaus/impeccable | Design fluency for frontend dev (polish, audit, critique) |
+| `impeccable@impeccable` | pbakaus/impeccable | Design fluency for frontend dev (polish, audit, critique); installed but disabled globally (`enabledPlugins: false`), enable per project |
 | `security-guidance@claude-plugins-official` | ships with Claude Code | Hooks-only security guardrails: pattern warnings + LLM diff review on commit/push |
 | `skill-creator@claude-plugins-official` | ships with Claude Code | Create, improve, and eval skills; description-trigger optimization. Disabled (`enabledPlugins: false`, 1 use since install); enable it again when you write skills |
 | `watermarks-remover@watermarks-remover` | guillaumemeyer/watermarks-remover | Removes AI provenance marks from generated files. On install it writes `WATERMARKS_HOOK_MODE` into `settings.json` and leaves a `settings.json.bak-wm` backup |

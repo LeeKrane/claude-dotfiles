@@ -20,6 +20,8 @@
 !.claude/CLAUDE.md
 
 !commands/
+!docs/
+!docs/**
 !output-styles/
 !output-styles/minimal.md
 !commands/**

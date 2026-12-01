@@ -6,24 +6,28 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 f="$root/thedotmack/claude-mem/9.9.9/scripts/worker-service.cjs"
 mkdir -p "$(dirname "$f")"
-orig='var SGe={five_hour:.95,seven_day_opus:.93,seven_day_sonnet:.92,seven_day:.93,overage:.95},One=900*1e3,wGe=.85;x();var _C=30*6e4,O3e=5*6e4,Xc=new Map;var other=30*6e4;'
-want='var SGe={five_hour:2,seven_day_opus:2,seven_day_sonnet:2,seven_day:2,overage:2},One=900*1e3,wGe=2;x();var _C=2*6e4,O3e=5*6e4,Xc=new Map;var other=30*6e4;'
-printf '%s' "$orig" > "$f"
+stock='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/^you.?re out of credits\b/.test(e)}'
+want='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/temporarily limiting requests/.test(e)||/^you.?re out of credits\b/.test(e)}'
 
 run() { CLAUDE_MEM_PATCH_ROOT="$root" CLAUDE_MEM_PATCH_NO_RESTART=1 bash "$hook"; }
 check() { if [ "$2" != "$3" ]; then echo "FAIL $1"; echo "  want: $3"; echo "  got:  $2"; fail=1; fi; }
 
+printf '%s' "$stock" > "$f"
 out=$(run)
-check "patches thresholds, grace buffer and cooldown" "$(command cat "$f")" "$want"
+check "adds the gateway phrase to the quota classifier" "$(command cat "$f")" "$want"
 check "reports patched file" "$out" "patched $f"
 
 out=$(run)
 check "idempotent on second run" "$(command cat "$f")" "$want"
-check "silent when nothing to patch" "$out" ""
+check "silent when nothing to change" "$out" ""
 
 printf 'unrelated content' > "$f"
 run >/dev/null
 check "leaves unknown builds alone" "$(command cat "$f")" "unrelated content"
+
+printf '%s' "${stock}}}" > "$f"
+run >/dev/null
+check "rejects a result that fails node --check" "$(command cat "$f")" "${stock}}}"
 
 CLAUDE_MEM_PATCH_ROOT="$root/missing" CLAUDE_MEM_PATCH_NO_RESTART=1 bash "$hook"
 check "exits 0 without claude-mem installed" "$?" "0"

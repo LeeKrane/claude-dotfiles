@@ -112,7 +112,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.claude/hooks/patch-claude-mem-quota.sh"
+            "command": "bash ~/.claude/hooks/patch-claude-mem-quota.sh; bash ~/.claude/hooks/claude-mem-account-switch.sh"
           }
         ]
       }
@@ -122,7 +122,23 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash ~/.claude/hooks/claude-mem-account-switch.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "codegraph prompt-hook"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/inject-advisor.sh"
           }
         ]
       }
@@ -164,6 +180,36 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/inject-advisor.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/log-advisor.sh"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/log-advisor.sh"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -174,7 +220,7 @@
     "caveman@caveman": true,
     "superpowers@superpowers-dev": true,
     "claude-mem@thedotmack": true,
-    "impeccable@impeccable": true,
+    "impeccable@impeccable": false,
     "watermarks-remover@watermarks-remover": true,
     "security-guidance@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": false

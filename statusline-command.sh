@@ -5,7 +5,7 @@
 #        prompt-cache freshness (flame/snowflake).
 #
 # Example output:
-#   Fable | ctx [█░░┆░░░░░░░] 12% | 5h [██░░░░░░░░] 23% ↻ 15:00 | 7d: 41% ↻ Do 15:00 | 󰈸
+#   Fable | ctx [████░░░░░░] 120K/300K | 5h [██░░░░░░░░] 23% ↻ 15:00 | 7d: 41% ↻ Do 15:00 | 
 #
 # NOTE: the "ctx" segment (`.context_window.used_percentage`) is how full the
 # model's context window is THIS turn — it is NOT the Claude.ai account rate
@@ -83,7 +83,7 @@ input=$(cat)
 # `false` itself as absent, which would make a cold cache indistinguishable
 # from a missing field.
 IFS=$'\x1f' read -r model used_pct five_hour_pct fh_resets_at seven_day_pct sd_resets_at \
-  cache_warm cache_ttl cache_expires_at <<EOF
+  cache_warm cache_ttl cache_expires_at ctx_size <<EOF
 $(printf '%s' "$input" | jq -r '[
   (.model.display_name // "unknown"),
   (.context_window.used_percentage // ""),
@@ -93,7 +93,8 @@ $(printf '%s' "$input" | jq -r '[
   (.rate_limits.seven_day.resets_at // ""),
   (if .prompt_cache.warm == null then "" else .prompt_cache.warm end),
   (.prompt_cache.ttl // ""),
-  (.prompt_cache.expires_at // "")
+  (.prompt_cache.expires_at // ""),
+  (.context_window.context_window_size // "")
 ] | map(tostring) | join("")')
 EOF
 
@@ -134,18 +135,20 @@ render_bar() {
 }
 
 BAR_SEGMENTS=10
+CTX_BAR_SEGMENTS=10
+COMPACT_TOKENS=300000 # keep equal to settings.json autoCompactWindow
 
 # ctx bar, e.g. ctx [████░░░░░░] 6%
-ctx_bar=$(render_bar 0 "$BAR_SEGMENTS")
+ctx_bar=$(render_bar 0 "$CTX_BAR_SEGMENTS")
 ctx_pct_display="--"
 ctx_color=108 # muted green
 if [ -n "$used_pct" ]; then
-  ctx_pct_int=$(awk -v p="$used_pct" 'BEGIN { v=p+0.5; if (v>100) v=100; if (v<0) v=0; printf "%d", v }')
-  ctx_bar=$(render_bar "$ctx_pct_int" "$BAR_SEGMENTS")
-  ctx_pct_display="${ctx_pct_int}%"
+  ctx_tokens=$(awk -v p="$used_pct" -v s="${ctx_size:-1000000}" 'BEGIN { printf "%d", p*s/100 }')
+  ctx_pct_int=$(awk -v t="$ctx_tokens" -v c="$COMPACT_TOKENS" 'BEGIN { v=t*100/c; if (v>100) v=100; if (v<0) v=0; printf "%d", v }')
+  ctx_bar=$(render_bar "$ctx_pct_int" "$CTX_BAR_SEGMENTS")
+  ctx_pct_display="$((ctx_tokens / 1000))K/$((COMPACT_TOKENS / 1000))K"
   ctx_color=$(severity_color "$ctx_pct_int")
 fi
-ctx_bar="${ctx_bar:0:3}┆${ctx_bar:3}" # 300K autocompress mark at 30% of 1M
 # "ctx" prefix keeps this visually/semantically distinct from the 5h/7d
 # account rate-limit segments below — this is context-window fill, not
 # account usage. Do not drop the prefix.
