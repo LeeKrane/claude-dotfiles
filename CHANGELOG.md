@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v46 — 2026-12-01
+
+`settings.json`: removed 45 no-op `skillOverrides` keys for plugin skills (`claude-mem:*`, `caveman:*`, `superpowers:*`, `impeccable:impeccable`, `watermarks-remover:*`). Claude Code ignores `skillOverrides` for plugin skills ("Overrides don't apply to plugin skills", settings-reference), so v26's "about 4.5k tokens saved" came only from the non-plugin keys. 20 keys remain: 9 `anthropic-skills:*` plus 11 own skills. A plugin's skills are hidden only by disabling the plugin in `enabledPlugins`. `REPO-SKILLS.md`: deleted the entries `superpowers-extras`, `claude-mem-planning`, `claude-mem-github`, `caveman-workflows`, `caveman-cloud` and `writing-cleanup`, whose enable recipe did nothing. Rewrote `frontend-design`: it now enables the impeccable plugin per project with `{"enabledPlugins": {"impeccable@impeccable": true}}`, pins impeccable 4.12.1 (engine 0.1.33), requires an explicit UI request, and lists manual setup and trust notes (engine download, hooks, `DO_NOT_TRACK`, live-mode Apply). The intro documents that project settings beat a user-level `false`. `skills/unslop/SKILL.md`: removed the local "Adding soul" section and step, so unslop only strips AI tells; output chained from technical-writing and blast-radius reads more neutral. `audit/inventory.json` impact notes no longer mention `skillOverrides`. README and SETUP.md updated to match. No plugin, hook or MCP changes. Nothing to do on other machines beyond `git pull`; restart Claude Code.
+
 ## v45 — 2026-12-01
 
 Update-audit report table now lists only components with an update available or an unverifiable lookup; up-to-date components are omitted, and the report says "Everything is up to date." when none are pending. Change is in `audit/audit.mjs`. No settings, hook, plugin or MCP changes; nothing to do on other machines beyond `git pull`.

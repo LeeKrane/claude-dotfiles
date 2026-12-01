@@ -8,13 +8,21 @@ installed or enabled only in the projects that want it, one of two ways:
 - **Skill install**: a pinned copy of the source's skill files lands at
   `<project>/.claude/skills/<name>/`, excluded via the project's own
   git exclude file (`git rev-parse --git-path info/exclude`) (never its tracked `.gitignore`, unless asked).
-- **Plugin enable**: plugin (or a plugin's skill, or a skill in
-  `~/.claude/skills/`) installed globally but disabled in `settings.json`
+- **Plugin enable**: plugin (or a skill in `~/.claude/skills/`, or a
+  claude.ai account skill) installed globally but disabled in `settings.json`
   (`enabledPlugins: false` or `skillOverrides: "off"`); a project re-enables
   it via `enabledPlugins` (or `skillOverrides: "on"`) in
   `<project>/.claude/settings.local.json`, which this repo never tracks.
-  Local settings win over user settings, so the project's `"on"` beats the
-  global `"off"`. Entries of this kind use Type `plugin` even when the skill
+  Project settings take precedence over user settings, so a project's
+  `enabledPlugins: true` beats the global `false` ("setting a plugin to
+  `false` in `~/.claude/settings.json` doesn't disable a plugin that the
+  project's `.claude/settings.json` enables",
+  https://code.claude.com/docs/en/settings-reference.md); `settings.local.json`,
+  which `/repo-skills` writes, ranks above project settings. For `skillOverrides` the
+  same highest-level rule is assumed, not documented. `skillOverrides` does
+  not apply to plugin skills ("Overrides don't apply to plugin skills, which
+  you manage through `/plugin`", https://code.claude.com/docs/en/settings-reference.md#skilloverrides): a plugin's skills are switched only
+  with the whole plugin through `enabledPlugins`. Entries of this kind use Type `plugin` even when the skill
   lives in `~/.claude/skills/`, because enabling is a settings merge, not a
   file copy.
 
@@ -229,7 +237,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 
 - Type: plugin (own skills in `~/.claude/skills/`, disabled by `skillOverrides`)
 - Path: `skills/cleanup-session-codebase`, `skills/cleanup-whole-codebase`, `skills/blast-radius`
-- Depends: none
+- Depends: none to enable; `blast-radius` chains the global `unslop` skill (`~/.claude/skills/unslop/`) for its write-up, which stays installed and active globally
 - What: slash-only dead-code and debug-logging cleanup for a session diff or a whole repo; blast-radius check of what a change could break beyond the diff
 - Signals: code repo with active feature branches; user asks for cleanup or a pre-ship impact check
 - Global state: installed in `~/.claude/skills/`, `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
@@ -240,110 +248,29 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Cost: 0 tok always-on (all slash-only)
 - Refresh: edit the skills in this repo
 
-## superpowers-extras
-
-- Type: plugin (skills of `superpowers@superpowers-dev`, plugin itself stays enabled globally)
-- Path: n/a
-- Depends: superpowers plugin enabled
-- What: inline plan execution (executing-plans), parallel agent fan-out (dispatching-parallel-agents), skill authoring with tests (writing-skills), post-mortem of a failed superpowers session (diagnosing-superpowers)
-- Signals: implementation plans under `docs/superpowers/plans/`; repo with `skills/*/SKILL.md` or `.claude-plugin/plugin.json` (skill or plugin authoring); user wants a plan run inline instead of with subagents
-- Global state: plugin enabled; these 4 skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: superpowers-dev marketplace
-- Pin: plugin version 6.4.1 at time of entry
-- Vetted: plugin already installed and in use
-- Enable: `{"skillOverrides": {"superpowers:executing-plans": "on", "superpowers:dispatching-parallel-agents": "on", "superpowers:writing-skills": "on", "superpowers:diagnosing-superpowers": "on"}}`
-- Cost: about 200 tok always-on when enabled
-- Refresh: after a superpowers update, check the 4 skill names still exist
 
 ## frontend-design
 
-- Type: plugin (skills of `impeccable@impeccable` and `claude-mem@thedotmack`, plugins stay enabled globally)
+- Type: plugin (`impeccable@impeccable`, disabled globally since v42; plus the `claude-mem@thedotmack` skill `design-is`, whose plugin stays enabled)
 - Path: n/a
-- Depends: impeccable and claude-mem plugins enabled
+- Depends: impeccable plugin enabled in the project (the Enable key below does this; `design-is` needs nothing, claude-mem is enabled globally)
 - What: UI design, critique, polish and design-system work (impeccable); Dieter Rams design audit that hands off a plan (claude-mem design-is)
-- Signals: frontend deps in `package.json` (`react`, `vue`, `svelte`, `next`, `astro`, `tailwindcss`); `*.css`/`*.html`/component dirs; user asks to design, redesign or critique a UI
-- Global state: plugins enabled (impeccable's hooks keep running); both skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: impeccable and thedotmack marketplaces
-- Pin: impeccable 4.3.1, claude-mem 13.25.3 at time of entry
-- Vetted: plugins already installed and in use
-- Enable: `{"skillOverrides": {"impeccable:impeccable": "on", "claude-mem:design-is": "on"}}`
-- Cost: about 300 tok always-on when enabled
-- Refresh: after a plugin update, check the skill names still exist
+- Signals: user asks to design, redesign, critique, audit or polish a UI (required: enabling runs a native binary and hooks, so a file signal alone is not enough); supporting: frontend deps in `package.json` (`react`, `vue`, `svelte`, `next`, `astro`, `tailwindcss`), `*.css`/`*.html`/component dirs
+- Global state: `impeccable@impeccable: false` in `settings.json` `enabledPlugins` since v42 (2026-11-30), so its skill and its 3 hooks do not run anywhere until a project enables it. `claude-mem:design-is` is listed in every session already, since plugin skills ignore `skillOverrides`
+- Source: impeccable marketplace (https://github.com/pbakaus/impeccable) and thedotmack marketplace
+- Pin: impeccable 4.12.1 (`d0a9235405a0e7878f6dc674679806d580fd5d8e`, engine pin 0.1.33), claude-mem 17.1.1; skill names verified 2026-12-01
+- Vetted: 2026-12-01 read of the 4.12.1 plugin files (skill, 45 reference files, 5 agents, `hooks/hooks.json`, launcher), Opus peer review and council review; comparison at `~/Downloads/unslop-vs-impeccable.md`. Engine binary not inspected. Launcher checks a downloaded or version-pinned engine against `scripts/engine-checksums.txt` and fails closed, but runs `IMPECCABLE_BIN` with no check and an unversioned `~/.impeccable/bin/impeccable` or `impeccable` on PATH after a version handshake only
+- Enable: `{"enabledPlugins": {"impeccable@impeccable": true}}`
+- Cost: about 300 tok always-on when enabled; plus hook latency: SessionStart (5 s limit), PostToolUse on every `Edit|Write` (5 s limit; the detector then scans only design files) and Stop "deep pass" (30 s limit). Invoked: SKILL.md ≈3k tok + one reference file per command + `craft-floor.md` before UI edits; `critique` or new-work runs read tens of KB
+- Refresh: after an impeccable update, re-read `hooks/hooks.json`, `scripts/VERSION` and `scripts/engine-checksums.txt`, check the skill name still exists, bump Pin
+- Setup:
+  - claude-md: UI copy (labels, errors, empty states, forms) goes through `/impeccable clarify`; long-form page copy goes through the global unslop skill, without its "Adding soul" step.
+  - manual: the first hook run downloads engine 0.1.33 from GitHub releases into `~/.impeccable/bin/` (this machine has 0.1.31 and 0.1.5 only); leave `IMPECCABLE_BIN` unset
+  - manual: hooks run outside model approval, even when the model's commands are denied; for an unattended run pass `--settings '{"disableAllHooks": true}'`
+  - manual: `DO_NOT_TRACK=1` (global `settings.json` `env`) turns off telemetry, the catalog fetch and the update check per the upstream README; the plugin files never read it, so the engine decides (unverified). For certainty also set `"telemetry": false` in `<project>/.impeccable/config.json`
+  - manual: live mode's Apply can launch `codex` or `claude` with the inherited environment; set `IMPECCABLE_LIVE_COPY_AGENT=chat` (or `off`) before starting live mode
+  - manual: never install impeccable as a skill under `~/.claude/skills/`; with a skill install, `/impeccable hooks on` writes hook entries into `~/.claude/settings.json` that run even while the plugin is disabled
 
-## claude-mem-planning
-
-- Type: plugin (skills of `claude-mem@thedotmack`, plugin stays enabled globally)
-- Path: n/a
-- Depends: claude-mem plugin enabled, worker running
-- What: phased plan then subagent execution (make-plan, do), architecture unification map (pathfinder), full codebase priming (learn-codebase), AST-based structural search (smart-explore)
-- Signals: large or unfamiliar codebase; refactor across duplicated subsystems; user asks to prime or map the codebase
-- Global state: plugin enabled; these skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: thedotmack marketplace
-- Pin: claude-mem 13.25.3 at time of entry
-- Vetted: plugin already installed and in use
-- Enable: `{"skillOverrides": {"claude-mem:make-plan": "on", "claude-mem:do": "on", "claude-mem:pathfinder": "on", "claude-mem:learn-codebase": "on", "claude-mem:smart-explore": "on"}}`
-- Cost: about 370 tok always-on when enabled
-- Refresh: after a claude-mem update, check the skill names still exist
-
-## claude-mem-github
-
-- Type: plugin (skills of `claude-mem@thedotmack`, plugin stays enabled globally)
-- Path: n/a
-- Depends: claude-mem plugin enabled; `gh` authenticated
-- What: watch a PR until review and CI are clean (babysit); cluster an issue backlog by root cause into plan issues (oh-my-issues); version bump, tag and release for Claude Code plugins (version-bump)
-- Signals: GitHub remote with open PRs or a large issue backlog; `.claude-plugin/plugin.json` or `marketplace.json` in the repo (version-bump)
-- Global state: plugin enabled; these skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: thedotmack marketplace
-- Pin: claude-mem 13.25.3 at time of entry
-- Vetted: plugin already installed and in use
-- Enable: `{"skillOverrides": {"claude-mem:babysit": "on", "claude-mem:oh-my-issues": "on", "claude-mem:version-bump": "on"}}`
-- Cost: about 220 tok always-on when enabled
-- Refresh: after a claude-mem update, check the skill names still exist
-
-## caveman-workflows
-
-- Type: plugin (skills of `caveman@caveman`, plugin and caveman mode stay enabled globally)
-- Path: n/a
-- Depends: caveman plugin enabled
-- What: disciplined task modes: diagnose first (investigate-first), scoped feature build (lean-build), reversible migrations (migration), behavior-preserving refactors (safe-refactor), narrow bug fixes (surgical-patch), acceptance-only verification (verify-and-stop)
-- Signals: schema/data/API migrations (`migrations/`, `prisma/`, `alembic/`); large refactor or intermittent bug in a code repo
-- Global state: plugin enabled; these skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: caveman marketplace
-- Pin: caveman 2.7.0 at time of entry
-- Vetted: plugin already installed and in use
-- Enable: `{"skillOverrides": {"caveman:investigate-first": "on", "caveman:lean-build": "on", "caveman:migration": "on", "caveman:safe-refactor": "on", "caveman:surgical-patch": "on", "caveman:verify-and-stop": "on"}}`
-- Cost: about 300 tok always-on when enabled
-- Refresh: after a caveman update, check the skill names still exist
-
-## caveman-cloud
-
-- Type: plugin (skills of `caveman@caveman`)
-- Path: n/a
-- Depends: caveman plugin enabled; a Caveman Cloud account
-- What: route a repo's LLM calls through the Caveman Cloud gateway, label workflows, review spend evidence, run and manage optimization experiments
-- Signals: LLM SDK in deps (`anthropic`, `@anthropic-ai/sdk`, `openai`, `langchain`, `ai`); user asks about LLM spend in that app
-- Global state: plugin enabled; these skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: caveman marketplace
-- Pin: caveman 2.7.0 at time of entry
-- Vetted: plugin already installed and in use; `caveman-setup` rewires the app's LLM base URL, so review its diff before merging
-- Enable: `{"skillOverrides": {"caveman:caveman-setup": "on", "caveman:caveman-discover": "on", "caveman:caveman-evidence-review": "on", "caveman:caveman-manage": "on", "caveman:caveman-optimize": "on", "caveman:caveman-learn": "on"}}`
-- Cost: about 330 tok always-on when enabled
-- Refresh: after a caveman update, check the skill names still exist
-
-## writing-cleanup
-
-- Type: plugin (skills of `watermarks-remover@watermarks-remover`, plugin and its PostToolUse hook stay enabled globally)
-- Path: n/a
-- Depends: watermarks-remover plugin enabled
-- What: on-demand cleanup of reader-facing prose (clean-user-facing-text) and of provenance marks in PNG/JPEG/PDF/DOCX metadata and invisible Unicode (remove-ai-marks). The automatic hook already cleans files written with Write/Edit
-- Signals: docs, manuscript, thesis or Obsidian vault repos; generated images, PDFs or DOCX meant for publication
-- Global state: plugin enabled; both skills `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
-- Source: watermarks-remover marketplace
-- Pin: watermarks-remover 0.7.0 at time of entry
-- Vetted: plugin already installed and in use
-- Enable: `{"skillOverrides": {"watermarks-remover:clean-user-facing-text": "on", "watermarks-remover:remove-ai-marks": "on"}}`
-- Cost: about 300 tok always-on when enabled
-- Refresh: after a plugin update, check the skill names still exist
 
 ## office-documents
 
