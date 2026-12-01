@@ -107,10 +107,12 @@ const date=new Date().toISOString().slice(0,10);
 L.push('# Claude Code update audit - '+date,'');
 L.push('Components checked: '+results.length+' - updates available: '+updates.length+' - unverifiable: '+results.filter(r=>r.status!=='ok').length,'');
 L.push('Audit only. Nothing was installed or changed. Release notes and commit titles below are upstream text, shown unreviewed: check value and security yourself before installing.','');
-L.push('| Component | Current | Latest | Detail | Enabled | Nix PR |','|---|---|---|---|---|---|');
-for(const r of results){
+const shown=results.filter(r=>r.update||r.status!=='ok');
+if(!shown.length)L.push('Everything is up to date.','');
+else L.push('| Component | Current | Latest | Detail | Enabled | Nix PR |','|---|---|---|---|---|---|');
+for(const r of shown){
   const cur=r.current??'?',lat=r.latest??'?';
-  const flag=r.status!=='ok'?'unverifiable: '+r.note:(r.update?'**update** '+r.note:'up to date');
+  const flag=r.status!=='ok'?'unverifiable: '+r.note:'**update** '+r.note;
   L.push('| '+[r.id,cur,lat,flag,r.enabled===null||r.enabled===undefined?'-':String(r.enabled),(r.prs||[]).map(p=>'#'+p.number).join(' ')||'-'].join(' | ')+' |');
 }
 L.push('');

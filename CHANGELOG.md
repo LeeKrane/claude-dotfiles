@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v45 — 2026-12-01
+
+Update-audit report table now lists only components with an update available or an unverifiable lookup; up-to-date components are omitted, and the report says "Everything is up to date." when none are pending. Change is in `audit/audit.mjs`. No settings, hook, plugin or MCP changes; nothing to do on other machines beyond `git pull`.
+
 ## v44 — 2026-12-01
 
 Statusline ctx color now follows `autoCompactWindow` from `settings.json` instead of a hardcoded 300K: green below 70% of the window, gold from 70%, red from 100% (falls back to the model's context window when the key is unset). The bar and the `NNNK/<window>K` label use the same window. `statusline-command.sh` reads `autoCompactWindow` on every render. No settings, hook, plugin or MCP changes.

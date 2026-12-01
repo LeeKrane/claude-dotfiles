@@ -7,7 +7,7 @@ Audit only. It lists what has a newer version and shows upstream release notes a
 - `.github/workflows/update-audit.yml`: Monday 06:00 UTC and manual dispatch. Runs `audit/audit.mjs`, uploads `report.md` (30 days), appends it to the job summary, and creates or updates one open issue labelled `update-audit`. Permissions: `contents: read`, `issues: write`. Actions pinned by SHA.
 - `audit/inventory.json`: what to check. Kinds: `tag` (plugin, latest release tag vs baseline), `path` (commits touching a path since a pin, for skills and unreleased-version plugins), `nix-npm` / `nix-gh` (version read from `pkgs/*/package.nix` on nixos-dotfiles `main`, latest from npm or GitHub, plus open PRs there), `claude-code` (nix manifest vs `latest`/`stable`).
 - `audit/baseline.json`: last-audited plugin versions and skill pins. The workflow cannot see `installed_plugins.json`, so this file is the "current" side for plugins and skills.
-- `audit/audit.mjs`: resolves every component, runs `hooks/test-*.sh`, checks that claude-mem's quota-patch anchor exists in a newer bundle, writes the report. A failed lookup becomes an "unverifiable" row, never a missing one.
+- `audit/audit.mjs`: resolves every component, runs `hooks/test-*.sh`, checks that claude-mem's quota-patch anchor exists in a newer bundle, writes the report, whose table lists only components with updates or unverifiable lookups. A failed lookup becomes an "unverifiable" row, never a missing one.
 - `audit/snapshot.sh`: run locally after you update plugins; refreshes the plugin entries in `baseline.json`. Skill pins in `baseline.json` are edited by hand.
 
 ## Rules it follows
