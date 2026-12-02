@@ -178,7 +178,8 @@
     "impeccable@impeccable": false,
     "watermarks-remover@watermarks-remover": true,
     "security-guidance@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": false
+    "skill-creator@claude-plugins-official": false,
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "caveman": {

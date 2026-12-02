@@ -99,12 +99,13 @@ claude plugin install claude-mem@thedotmack
 claude plugin install impeccable@impeccable
 claude plugin install watermarks-remover@watermarks-remover
 claude plugin install security-guidance@claude-plugins-official
+claude plugin install rust-analyzer-lsp@claude-plugins-official
 claude plugin install skill-creator@claude-plugins-official
 ```
 
 (`claude-plugins-official` ships with Claude Code — no `marketplace add` needed.)
 
-Verify: `claude plugin list` shows all 7: 5 enabled, `impeccable` and `skill-creator` disabled (`enabledPlugins: false` in `settings.json`).
+Verify: `claude plugin list` shows all 8: 6 enabled, `impeccable` and `skill-creator` disabled (`enabledPlugins: false` in `settings.json`).
 
 Note: watermarks-remover patches `settings.json` on install (adds `env.WATERMARKS_HOOK_MODE`, writes a `settings.json.bak-wm` backup). The key is already tracked, so there should be no diff. If `git -C ~/.claude status --short` shows `settings.json` modified afterwards, inspect the diff; discard with `git -C ~/.claude checkout -- settings.json` unless the change is wanted. `settings.json.bak-wm` is gitignored and can be deleted.
 

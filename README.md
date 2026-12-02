@@ -94,6 +94,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 | `claude-mem@thedotmack` | thedotmack/claude-mem | Persists context/memory across sessions |
 | `impeccable@impeccable` | pbakaus/impeccable | Design fluency for frontend dev (polish, audit, critique); installed but disabled globally (`enabledPlugins: false`), enable per project |
 | `security-guidance@claude-plugins-official` | ships with Claude Code | Hooks-only security guardrails: pattern warnings + LLM diff review on commit/push |
+| `rust-analyzer-lsp@claude-plugins-official` | ships with Claude Code | Rust LSP manifest (`.rs` to rust-analyzer): code navigation and post-edit diagnostics; no skills, hooks or MCP tools. Needs the `rust-analyzer` binary on PATH (Nix per-user profile) |
 | `skill-creator@claude-plugins-official` | ships with Claude Code | Create, improve, and eval skills; description-trigger optimization. Disabled (`enabledPlugins: false`, 1 use since install); enable it again when you write skills |
 | `watermarks-remover@watermarks-remover` | guillaumemeyer/watermarks-remover | Removes AI provenance marks from generated files. On install it writes `WATERMARKS_HOOK_MODE` into `settings.json` and leaves a `settings.json.bak-wm` backup |
 

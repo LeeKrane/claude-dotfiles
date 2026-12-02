@@ -8,19 +8,19 @@
       "version": "5.1.0"
     },
     "claude-mem": {
-      "version": "17.1.1"
+      "version": "17.2.0"
     },
     "impeccable": {
-      "version": "4.12.1"
+      "version": "4.13.0"
     },
     "watermarks-remover": {
       "version": "0.7.0"
     },
     "security-guidance": {
-      "sha": "d586c3f10a8c"
+      "sha": "9555ab2ea7f8"
     },
     "skill-creator": {
-      "sha": "d9e78ca5fbf5"
+      "sha": "9555ab2ea7f8"
     }
   },
   "pins": {

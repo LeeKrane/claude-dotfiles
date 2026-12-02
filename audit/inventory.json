@@ -52,6 +52,14 @@
    "impact": "Version string may not change between commits."
   },
   {
+   "id": "rust-analyzer-lsp",
+   "kind": "path",
+   "repo": "anthropics/claude-plugins-official",
+   "path": "plugins/rust-analyzer-lsp",
+   "plugin": "rust-analyzer-lsp@claude-plugins-official",
+   "impact": "LSP manifest only; needs rust-analyzer on PATH (Nix per-user profile)."
+  },
+  {
    "id": "skill-creator",
    "kind": "path",
    "repo": "anthropics/claude-plugins-official",
