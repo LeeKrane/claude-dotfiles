@@ -142,6 +142,7 @@ bash ~/.claude/hooks/test-inject-ponytail-agent.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-claude-mem-account-switch.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-inject-advisor.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-log-advisor.sh   # prints ALL PASS
+bash ~/.claude/hooks/test-block-pdf-read.sh   # prints ALL PASS
 teamclaude status
 claude mcp list
 claude plugin list
@@ -151,7 +152,7 @@ Then start `claude` in any directory and confirm:
 
 - statusline renders
 - `/advisor` prints `Advisor: Opus 5.5` (needs `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL=1` from `settings.json`)
-- `/council-review`, `/repo-skills`, `/handoff`, `/dotfiles-release`, `/to-spec`, `/spec-review` appear in the slash-command list, and `/cleanup-session-codebase`, `/context-audit`, `/wayfinder`, `/wizard`, `/codebase-design` do not (turned off by `skillOverrides`)
+- `/council-review`, `/repo-skills`, `/handoff`, `/dotfiles-release`, `/pdf2md`, `/to-spec`, `/spec-review` appear in the slash-command list, and `/cleanup-session-codebase`, `/context-audit`, `/wayfinder`, `/wizard`, `/codebase-design` do not (turned off by `skillOverrides`)
 - `git -C ~/.claude status --short` is empty
 - `autoMode` (auto-mode environment context) is not tracked; `permissions.defaultMode: auto` in `settings.json` is, so auto mode is on by default — run auto-mode setup on this machine if prompted
 

@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v48 — 2026-12-03
+
+Added self-authored skill `skills/pdf2md/` (`/pdf2md`): converts a PDF to Markdown with the `anydoc` CLI (already on PATH from the NixOS dotfiles), cleans noise in a sonnet subagent without dropping content, and verifies the result with a word diff against the raw conversion; the PDF is never read. Added PreToolUse hook `hooks/block-pdf-read.sh` (matcher `Read|Bash` in `settings.json`, test `hooks/test-block-pdf-read.sh`): blocks the Read tool on PDFs and PDF-to-image tools (`pdftoppm`, `mutool draw`, `magick` on PDFs and similar), pointing at `/pdf2md`; the user lifts it for one call by typing `allow pdf read`. It needs `jq`; without it only inputs mentioning a `.pdf` are blocked. `settings.json`: removed the `anthropic-skills:skill-creator` `"off"` override (19 overrides remain), so that skill is listed again. README (file table, hooks table, self-authored skills, override count) and SETUP.md (verify step, slash-command check) updated. On other machines: `git pull`; no installs needed beyond `anydoc` on PATH; restart Claude Code so the new hook loads.
+
 ## v47 — 2026-12-02
 
 Added plugin `rust-analyzer-lsp@claude-plugins-official` (user scope, enabled in `enabledPlugins`): Rust LSP manifest with no skills, hooks or MCP tools; needs the `rust-analyzer` binary on PATH (Nix per-user profile). `audit/inventory.json` tracks it; `audit/baseline.json` refreshed via `snapshot.sh` to claude-mem 17.2.0, impeccable 4.13.0 and the current security-guidance and skill-creator SHAs. README plugin table and SETUP.md install list and plugin count (8, 6 enabled) updated. On other machines: `git pull`, `claude plugin install rust-analyzer-lsp@claude-plugins-official`, update claude-mem to 17.2.0 (`claude plugin marketplace update thedotmack`, `claude plugin update claude-mem@thedotmack`), reinstall `security-guidance` if its cache differs from the marketplace, then restart Claude Code.
