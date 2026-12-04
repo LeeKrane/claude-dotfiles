@@ -57,7 +57,8 @@
     "cleanup-whole-codebase": "off",
     "wayfinder": "off",
     "wizard": "off",
-    "codebase-design": "off"
+    "codebase-design": "off",
+    "triage": "off"
   },
   "hooks": {
     "SessionStart": [

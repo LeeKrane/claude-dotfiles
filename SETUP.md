@@ -121,7 +121,7 @@ npx -y skills@latest add ngmeyer/skills --skill council-review --agent claude-co
 
 After an update run, review the diff before committing — skills are re-vetted on refresh (see CHANGELOG v3).
 
-`skills/to-spec/`, `to-tickets/`, `implement/`, `implement-spec/`, `spec-review/`, `improve-codebase-architecture/`, `teach/`, `to-questionnaire/`, `wizard/` and `codebase-design/` are pinned copies of mattpocock/skills@d653911 with local edits (see the provenance comment in each SKILL.md), not CLI installs. Do not add them with `npx skills`: that would overwrite the edits (see CHANGELOG v32).
+`skills/to-spec/`, `to-tickets/`, `implement/`, `implement-spec/`, `spec-review/`, `improve-codebase-architecture/`, `teach/`, `to-questionnaire/`, `wizard/`, `codebase-design/` and `triage/` are pinned copies of mattpocock/skills@d653911 with local edits (see the provenance comment in each SKILL.md), not CLI installs. Do not add them with `npx skills`: that would overwrite the edits (see CHANGELOG v32).
 
 `skills/ponytail/` is a pinned copy of DietrichGebert/ponytail@96608e0 (core skill only), not a CLI install. Do not re-install it with `npx skills` or the ponytail plugin marketplace: the plugin brings hooks this setup deliberately skips (see CHANGELOG v27).
 
@@ -152,7 +152,7 @@ Then start `claude` in any directory and confirm:
 
 - statusline renders
 - `/advisor` prints `Advisor: Opus 5.5` (needs `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL=1` from `settings.json`)
-- `/council-review`, `/repo-skills`, `/handoff`, `/dotfiles-release`, `/pdf2md`, `/to-spec`, `/spec-review` appear in the slash-command list, and `/cleanup-session-codebase`, `/context-audit`, `/wayfinder`, `/wizard`, `/codebase-design` do not (turned off by `skillOverrides`)
+- `/council-review`, `/repo-skills`, `/handoff`, `/dotfiles-release`, `/pdf2md`, `/to-spec`, `/spec-review` appear in the slash-command list, and `/cleanup-session-codebase`, `/context-audit`, `/wayfinder`, `/wizard`, `/codebase-design`, `/triage` do not (turned off by `skillOverrides`)
 - `git -C ~/.claude status --short` is empty
 - `autoMode` (auto-mode environment context) is not tracked; `permissions.defaultMode: auto` in `settings.json` is, so auto mode is on by default — run auto-mode setup on this machine if prompted
 

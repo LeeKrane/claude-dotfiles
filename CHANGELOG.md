@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v50 — 2026-12-04
+
+Added `skills/triage/` (`/triage`): mattpocock/skills@d65391149dbb pinned copy (`SKILL.md`, `AGENT-BRIEF.md`, `OUT-OF-SCOPE.md`; `GLOSSARY.md` renamed to `CONTEXT.md` locally; upstream `agents/openai.yaml` left out; vetted by manual read only). `settings.json`: added `triage` `"off"` to `skillOverrides` (19 overrides), so it is not listed globally; `REPO-SKILLS.md` `engineering-skills` entry (path, enable fragment) now includes it, so projects turn it on with `"triage": "on"`. README (file table, skill list, override count, per-project list) and SETUP.md (pinned-copy list, verify step) updated. No plugin, hook or MCP changes. On other machines: `git pull`; restart Claude Code.
+
 ## v49 — 2026-12-04
 
 `settings.json`: removed the `setup-matt-pocock-skills` `"off"` override (18 overrides remain), so `/setup-matt-pocock-skills` is listed again globally. README (override count, per-project list) and `REPO-SKILLS.md` (`engineering-skills` enable fragment) updated to match. No plugin, hook or MCP changes. On other machines: `git pull`; restart Claude Code.

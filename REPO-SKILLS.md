@@ -221,16 +221,16 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 ## engineering-skills
 
 - Type: plugin (own skills in `~/.claude/skills/`, disabled by `skillOverrides`)
-- Path: `skills/wayfinder`, `skills/setup-matt-pocock-skills`, `skills/domain-modeling`, `skills/grilling`, `skills/prototype`
+- Path: `skills/wayfinder`, `skills/setup-matt-pocock-skills`, `skills/domain-modeling`, `skills/grilling`, `skills/prototype`, `skills/triage`
 - Depends: an issue tracker for wayfinder (GitHub, GitLab or local, chosen by setup-matt-pocock-skills)
-- What: multi-session planning with decision tickets (wayfinder), its one-time repo setup, domain glossary and ADR upkeep, plan grilling, throwaway prototypes
+- What: multi-session planning with decision tickets (wayfinder), its one-time repo setup, domain glossary and ADR upkeep, plan grilling, throwaway prototypes, issue triage (triage, slash-only)
 - Signals: work too big for one session or with open "X or Y?" decisions; `CONTEXT.md` or `docs/adr/` in the repo; issue tracker in use; user asks to grill a plan or prototype a design
 - Global state: installed in `~/.claude/skills/`, `"off"` in `settings.json` `skillOverrides` since 2026-11-20 (doctor: 0 uses)
 - Source: this dotfiles repo
 - Pin: none (versioned by the dotfiles repo)
 - Vetted: self-maintained copies already in use
-- Enable: `{"skillOverrides": {"wayfinder": "on", "domain-modeling": "on", "grilling": "on", "prototype": "on"}}`
-- Cost: about 150 tok always-on when enabled (wayfinder is slash-only, 0 tok)
+- Enable: `{"skillOverrides": {"wayfinder": "on", "domain-modeling": "on", "grilling": "on", "prototype": "on", "triage": "on"}}`
+- Cost: about 150 tok always-on when enabled (wayfinder and triage are slash-only, 0 tok)
 - Refresh: edit the skills in this repo
 
 ## codebase-cleanup
