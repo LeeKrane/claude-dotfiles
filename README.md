@@ -8,7 +8,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 |---|---|
 | `CLAUDE.md` | Global instructions loaded into every session |
 | `settings.json` | Permissions, hooks, model, statusline, plugins |
-| `statusline-command.sh` | Statusline script (model, context fill as a 10-segment bar of the `autoCompactWindow` from `settings.json` (full = compaction, label `NNNK/<window>K`; green below 70% of the window, gold from 70%, red from 100%), 5h/7d limits with ↻ reset times, pace-aware 7d color, prompt-cache flame/snowflake) |
+| `statusline-command.sh` | Statusline script (model, context fill (tokens from `current_usage`) as a 10-segment bar of the `autoCompactWindow` from `settings.json` (full = compaction, label `NNNK/<window>K`; green below 70% of the window, gold from 70%, red from 100%), 5h/7d limits with ↻ reset times, pace-aware 7d color, prompt-cache flame/snowflake) |
 | `output-styles/minimal.md` | Custom `Minimal` output style selected by `outputStyle` in `settings.json` (self-authored) |
 | `hooks/block-env-access.sh` | PreToolUse Bash hook that blocks commands touching `.env` files (self-authored) |
 | `hooks/test-block-env-access.sh` | Test for that hook: `bash ~/.claude/hooks/test-block-env-access.sh` prints `ALL PASS` |

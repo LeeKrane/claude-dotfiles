@@ -83,7 +83,7 @@ input=$(cat)
 # `false` itself as absent, which would make a cold cache indistinguishable
 # from a missing field.
 IFS=$'\x1f' read -r model used_pct five_hour_pct fh_resets_at seven_day_pct sd_resets_at \
-  cache_warm cache_ttl cache_expires_at ctx_size <<EOF
+  cache_warm cache_ttl cache_expires_at ctx_size cur_tokens <<EOF
 $(printf '%s' "$input" | jq -r '[
   (.model.display_name // "unknown"),
   (.context_window.used_percentage // ""),
@@ -94,7 +94,8 @@ $(printf '%s' "$input" | jq -r '[
   (if .prompt_cache.warm == null then "" else .prompt_cache.warm end),
   (.prompt_cache.ttl // ""),
   (.prompt_cache.expires_at // ""),
-  (.context_window.context_window_size // "")
+  (.context_window.context_window_size // ""),
+  (.context_window.current_usage | if . == null then "" else .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens end)
 ] | map(tostring) | join("")')
 EOF
 
@@ -144,7 +145,7 @@ ctx_bar=$(render_bar 0 "$CTX_BAR_SEGMENTS")
 ctx_pct_display="--"
 ctx_color=108 # muted green
 if [ -n "$used_pct" ]; then
-  ctx_tokens=$(awk -v p="$used_pct" -v s="${ctx_size:-1000000}" 'BEGIN { printf "%d", p*s/100 }')
+  ctx_tokens=${cur_tokens:-$(awk -v p="$used_pct" -v s="${ctx_size:-1000000}" 'BEGIN { printf "%d", p*s/100 }')}
   ctx_pct_int=$(awk -v t="$ctx_tokens" -v c="$COMPACT_TOKENS" 'BEGIN { v=t*100/c; if (v>100) v=100; if (v<0) v=0; printf "%d", v }')
   ctx_bar=$(render_bar "$ctx_pct_int" "$CTX_BAR_SEGMENTS")
   ctx_pct_display="$((ctx_tokens / 1000))K/$((COMPACT_TOKENS / 1000))K"

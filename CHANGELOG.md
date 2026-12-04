@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v51 — 2026-12-04
+
+`statusline-command.sh`: ctx token count now sums `context_window.current_usage` (input + cache creation + cache read) instead of `used_percentage × context_window_size`, which showed about 3.3× too many tokens (e.g. 140K for 40K) after the Claude Code update made `used_percentage` relative to the 300k compact window while `context_window_size` still reported 1M; falls back to the old calculation when `current_usage` is null. README statusline row updated. No plugin, hook, MCP or settings changes. On other machines: `git pull`.
+
 ## v50 — 2026-12-04
 
 Added `skills/triage/` (`/triage`): mattpocock/skills@d65391149dbb pinned copy (`SKILL.md`, `AGENT-BRIEF.md`, `OUT-OF-SCOPE.md`; `GLOSSARY.md` renamed to `CONTEXT.md` locally; upstream `agents/openai.yaml` left out; vetted by manual read only). `settings.json`: added `triage` `"off"` to `skillOverrides` (19 overrides), so it is not listed globally; `REPO-SKILLS.md` `engineering-skills` entry (path, enable fragment) now includes it, so projects turn it on with `"triage": "on"`. README (file table, skill list, override count, per-project list) and SETUP.md (pinned-copy list, verify step) updated. No plugin, hook or MCP changes. On other machines: `git pull`; restart Claude Code.
