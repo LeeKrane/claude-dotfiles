@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v52 — 2026-12-04
+
+`skills/dotfiles-apply/SKILL.md`: `/dotfiles-apply` now starts with a new step 0, `git -C ~/.claude pull --ff-only`, and stops with the error if the pull fails (no stash, reset or merge); the "installed > latest" warning no longer blames a missing pull. README (`/dotfiles-apply` description) and SETUP.md (update note) reworded to match. No plugin, hook, MCP or settings changes. On other machines: `git pull` once by hand (the old skill does not pull); no restart needed.
+
 ## v51 — 2026-12-04
 
 `statusline-command.sh`: ctx token count now sums `context_window.current_usage` (input + cache creation + cache read) instead of `used_percentage × context_window_size`, which showed about 3.3× too many tokens (e.g. 140K for 40K) after the Claude Code update made `used_percentage` relative to the 300k compact window while `context_window_size` still reported 1M; falls back to the old calculation when `current_usage` is null. README statusline row updated. No plugin, hook, MCP or settings changes. On other machines: `git pull`.

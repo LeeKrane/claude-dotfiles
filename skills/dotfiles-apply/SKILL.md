@@ -4,7 +4,11 @@ description: "After a git pull in ~/.claude, bring this machine up to date with 
 disable-model-invocation: true
 ---
 
-Apply any pending dotfiles versions to this machine. This repo (`~/.claude`) tracks changes in `CHANGELOG.md` (integer versions, newest first); each machine keeps its own installed version in a local, gitignored `.dotfiles-version` file. This command brings the machine up to date after a `git pull`.
+Apply any pending dotfiles versions to this machine. This repo (`~/.claude`) tracks changes in `CHANGELOG.md` (integer versions, newest first); each machine keeps its own installed version in a local, gitignored `.dotfiles-version` file. This command pulls the repo, then brings the machine up to date.
+
+## 0. Pull the repo
+
+Run `git -C ~/.claude pull --ff-only`. If it fails (dirty tree, diverged history, no network), stop and report the error; do not stash, reset or merge. Uncommitted local changes alone are fine if git pulls cleanly.
 
 ## 1. Determine the installed version
 
@@ -22,7 +26,7 @@ Read `~/.claude/CHANGELOG.md`. The latest version is the number in the topmost `
 ## 3. Compare
 
 - Installed == latest: report "up to date at vN", no actions taken. Stop.
-- Installed > latest: this is unexpected (local marker ahead of the changelog) — most likely the repo hasn't been `git pull`ed yet, or the marker was hand-edited. Warn the user with both numbers and stop. Do not guess or "fix" it.
+- Installed > latest: this is unexpected (local marker ahead of the changelog) — most likely the marker was hand-edited or the remote is behind this machine. Warn the user with both numbers and stop. Do not guess or "fix" it.
 - Installed < latest: there are pending versions. Continue to step 4.
 
 ## 4. Apply pending versions, oldest first

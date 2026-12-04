@@ -166,4 +166,4 @@ grep -m1 -oP '## v\K[0-9]+' ~/.claude/CHANGELOG.md > ~/.claude/.dotfiles-version
 
 `.dotfiles-version` is local and gitignored — it is not part of the repo.
 
-**This is a one-time step.** For later updates, do not re-run this file: `git pull` in `~/.claude`, then run `/dotfiles-apply`, which reads `CHANGELOG.md` and brings the machine up to date with whatever changed since the version recorded here.
+**This is a one-time step.** For later updates, do not re-run this file: run `/dotfiles-apply`, which pulls `~/.claude`, reads `CHANGELOG.md` and brings the machine up to date with whatever changed since the version recorded here.
