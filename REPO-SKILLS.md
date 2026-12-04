@@ -229,8 +229,8 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Source: this dotfiles repo
 - Pin: none (versioned by the dotfiles repo)
 - Vetted: self-maintained copies already in use
-- Enable: `{"skillOverrides": {"wayfinder": "on", "setup-matt-pocock-skills": "on", "domain-modeling": "on", "grilling": "on", "prototype": "on"}}`
-- Cost: about 150 tok always-on when enabled (wayfinder and setup-matt-pocock-skills are slash-only, 0 tok)
+- Enable: `{"skillOverrides": {"wayfinder": "on", "domain-modeling": "on", "grilling": "on", "prototype": "on"}}`
+- Cost: about 150 tok always-on when enabled (wayfinder is slash-only, 0 tok)
 - Refresh: edit the skills in this repo
 
 ## codebase-cleanup

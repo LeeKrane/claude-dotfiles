@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v49 — 2026-12-04
+
+`settings.json`: removed the `setup-matt-pocock-skills` `"off"` override (18 overrides remain), so `/setup-matt-pocock-skills` is listed again globally. README (override count, per-project list) and `REPO-SKILLS.md` (`engineering-skills` enable fragment) updated to match. No plugin, hook or MCP changes. On other machines: `git pull`; restart Claude Code.
+
 ## v48 — 2026-12-03
 
 Added self-authored skill `skills/pdf2md/` (`/pdf2md`): converts a PDF to Markdown with the `anydoc` CLI (already on PATH from the NixOS dotfiles), cleans noise in a sonnet subagent without dropping content, and verifies the result with a word diff against the raw conversion; the PDF is never read. Added PreToolUse hook `hooks/block-pdf-read.sh` (matcher `Read|Bash` in `settings.json`, test `hooks/test-block-pdf-read.sh`): blocks the Read tool on PDFs and PDF-to-image tools (`pdftoppm`, `mutool draw`, `magick` on PDFs and similar), pointing at `/pdf2md`; the user lifts it for one call by typing `allow pdf read`. It needs `jq`; without it only inputs mentioning a `.pdf` are blocked. `settings.json`: removed the `anthropic-skills:skill-creator` `"off"` override (19 overrides remain), so that skill is listed again. README (file table, hooks table, self-authored skills, override count) and SETUP.md (verify step, slash-command check) updated. On other machines: `git pull`; no installs needed beyond `anydoc` on PATH; restart Claude Code so the new hook loads.
