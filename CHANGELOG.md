@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v54 — 2026-12-06
+
+`statusline-command.sh`: ctx bar turns red from 90% of `autoCompactWindow` (was 100%), warning that compaction is imminent; gold from 70% unchanged. README statusline row updated. No plugin, hook, MCP or settings changes. On other machines: `git pull`; no restart needed.
+
 ## v53 — 2026-12-06
 
 `settings.json`: `autoCompactWindow` 300000 to 250000, so auto-compact budgets against 250K; the statusline ctx bar and `NNNK/<window>K` label follow it automatically. README (settings list) and SETUP.md (`claude-plain` note) updated from 300K to 250K. No plugin, hook, MCP or script changes. On other machines: `git pull`; restart Claude Code to apply the new window.

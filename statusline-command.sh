@@ -149,7 +149,7 @@ if [ -n "$used_pct" ]; then
   ctx_pct_int=$(awk -v t="$ctx_tokens" -v c="$COMPACT_TOKENS" 'BEGIN { v=t*100/c; if (v>100) v=100; if (v<0) v=0; printf "%d", v }')
   ctx_bar=$(render_bar "$ctx_pct_int" "$CTX_BAR_SEGMENTS")
   ctx_pct_display="$((ctx_tokens / 1000))K/$((COMPACT_TOKENS / 1000))K"
-  if [ "$ctx_tokens" -ge "$COMPACT_TOKENS" ]; then ctx_color=203
+  if [ $((ctx_tokens * 100)) -ge $((COMPACT_TOKENS * 90)) ]; then ctx_color=203
   elif [ $((ctx_tokens * 100)) -ge $((COMPACT_TOKENS * 70)) ]; then ctx_color=179
   else ctx_color=108; fi
 fi
