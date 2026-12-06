@@ -227,7 +227,7 @@
       "effortLevel": "medium"
     }
   },
-  "autoCompactWindow": 300000,
+  "autoCompactWindow": 250000,
   "advisorModel": "opus",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true

@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v53 — 2026-12-06
+
+`settings.json`: `autoCompactWindow` 300000 to 250000, so auto-compact budgets against 250K; the statusline ctx bar and `NNNK/<window>K` label follow it automatically. README (settings list) and SETUP.md (`claude-plain` note) updated from 300K to 250K. No plugin, hook, MCP or script changes. On other machines: `git pull`; restart Claude Code to apply the new window.
+
 ## v52 — 2026-12-04
 
 `skills/dotfiles-apply/SKILL.md`: `/dotfiles-apply` now starts with a new step 0, `git -C ~/.claude pull --ff-only`, and stops with the error if the pull fails (no stash, reset or merge); the "installed > latest" warning no longer blames a missing pull. README (`/dotfiles-apply` description) and SETUP.md (update note) reworded to match. No plugin, hook, MCP or settings changes. On other machines: `git pull` once by hand (the old skill does not pull); no restart needed.

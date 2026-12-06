@@ -66,7 +66,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 - `model`: `sonnet` (Sonnet 5.5, native 1M context)
 - `advisorModel`: `opus` (Sonnet executes, Opus 5.5 advises through the server-side advisor tool; Claude Code injects its own when-to-call instructions, so CLAUDE.md has no advisor rule; Sonnet never called it unprompted, so `hooks/inject-advisor.sh` reminds every session and subagent and `hooks/log-advisor.sh` measures compliance)
   - Phase 1 measurement runs from 2026-11-30; review `state/advisor-metrics.jsonl` after 2026-12-07 (spec, Phase 2 rules).
-- `autoCompactWindow`: `300000` (auto-compact budgets against 300K, not the 1M window; applies to every launch, `claude-plain` included)
+- `autoCompactWindow`: `250000` (auto-compact budgets against 250K, not the 1M window; applies to every launch, `claude-plain` included)
 - `outputStyle`: `Minimal` (custom style in `output-styles/minimal.md`: answers only what was asked, no recaps or background, one `Note:` line max, detail on request)
 - `modelSettings`: pins Opus 5.5 effort to `medium` (its default; set via `/model`; applies when Opus runs as a sub-agent or after `/model opus`)
 - `inputNeededNotifEnabled`, `agentPushNotifEnabled`: both `true`
