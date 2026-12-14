@@ -1,6 +1,6 @@
 ---
 name: dotfiles-apply
-description: "After a git pull in ~/.claude, bring this machine up to date with any pending CHANGELOG.md versions. Use only when explicitly invoked via /dotfiles-apply."
+description: "Pull ~/.claude and bring this machine up to date with any pending CHANGELOG.md versions. Use only when explicitly invoked via /dotfiles-apply."
 disable-model-invocation: true
 ---
 

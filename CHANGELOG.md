@@ -2,6 +2,23 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v56 — 2026-12-14
+
+Prompt and hook cleanup from a prompt audit and a harness audit for current models.
+
+- **Hooks:** `settings.json` no longer registers `inject-advisor.sh` on `SubagentStart`, and `hooks/inject-advisor.sh` now handles `UserPromptSubmit` only, so sub-agents no longer get the advisor nudge. `hooks/block-pdf-read.sh` gives sub-agents their own block message, which no longer offers the `allow pdf read` bypass they can't use. Both tests were updated.
+- **CLAUDE.md:** the sub-agent section now says to delegate only when the payoff beats the overhead and to keep verification in the main loop, replacing the "delegate bulky work, main thread orchestrates" rule. The model routing is unchanged.
+- **Minimal output style:** rule 3 is now "No recap", with no list of steps taken in final reports. Rule 6 allows one line before a multi-step run, one per finding or change of plan, and one result message.
+- **Skills:**
+  - `council-review` points to `/code-review` instead of the missing `/adversarial-review`. Its call counts are fixed (`--quick` 5 vs 12, adaptive 12 to 32), and so are its question counts (four, plus a fifth with `--confidence`). It drops its changelog section, the "CRITICAL"/"think hard" wording and the word caps.
+  - `setup-matt-pocock-skills/domain.md` points to the `grilling` skill instead of the missing `/grill-with-docs`.
+  - `wayfinder` drops its "if in doubt, load both skills" line.
+  - `context-audit` drops "STOP HERE", takes MCP cost from `/context` instead of a fixed per-server figure, and also scans `~/.claude/skills`.
+  - `dotfiles-release` sends a machine that is behind to `/dotfiles-apply`, and one that has diverged to a rebase and then `/dotfiles-apply`. The `dotfiles-apply` description now says it pulls.
+- **README:** updated the sub-agents summary and the hooks table.
+
+No plugin, MCP or tool changes. On other machines: run `/dotfiles-apply`, then restart Claude Code for the hook change.
+
 ## v55 — 2026-12-14
 
 `settings.json` env: removed `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` (it blocks the plan lookup Claude Desktop's Code Mode needs) and added `DISABLE_TELEMETRY=1`, `DISABLE_ERROR_REPORTING=1` and `DISABLE_BUG_COMMAND=1` in its place; server feature flags are now fetched, and the Nix package wrapper keeps the auto-updater off. Added `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`, so Claude Desktop offers Code Mode (with auto mode) in its Code tab. README (settings list) and SETUP.md (`claude-plain` note) updated. No plugin, hook, MCP or script changes. On other machines: on NixOS hosts `just switch` to `~/.dotfiles` `68d3b11` or later first, or `claude-plain` starts in Code Mode; then `git pull`, restart Claude Code, and accept Desktop's "Turn on Code Mode" prompt once per account.

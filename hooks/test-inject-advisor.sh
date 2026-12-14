@@ -12,13 +12,7 @@ check() {
   fi
 }
 check ups '{"hook_event_name":"UserPromptSubmit","prompt":"hi"}' '.hookSpecificOutput | .hookEventName == "UserPromptSubmit" and (.additionalContext | test("call advisor"))'
-check start '{"hook_event_name":"SubagentStart","agent_type":"general-purpose"}' '.hookSpecificOutput | .hookEventName == "SubagentStart" and (.additionalContext | test("call advisor"))'
-check start-empty-type '{"hook_event_name":"SubagentStart","agent_type":""}' '.hookSpecificOutput.hookEventName == "SubagentStart"'
-check start-explore '{"hook_event_name":"SubagentStart","agent_type":"Explore"}' EMPTY
-check start-plan '{"hook_event_name":"SubagentStart","agent_type":"Plan"}' EMPTY
-check start-investigator '{"hook_event_name":"SubagentStart","agent_type":"caveman:cavecrew-investigator"}' EMPTY
-check start-reviewer '{"hook_event_name":"SubagentStart","agent_type":"caveman:cavecrew-reviewer"}' EMPTY
-check start-builder '{"hook_event_name":"SubagentStart","agent_type":"caveman:cavecrew-builder"}' EMPTY
+check start '{"hook_event_name":"SubagentStart","agent_type":"general-purpose"}' EMPTY
 check other-event '{"hook_event_name":"Stop"}' EMPTY
 check pretool '{"hook_event_name":"PreToolUse","tool_name":"Agent","tool_input":{"prompt":"x"}}' EMPTY
 check empty-stdin '' EMPTY

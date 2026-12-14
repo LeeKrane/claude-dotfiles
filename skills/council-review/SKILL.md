@@ -20,7 +20,7 @@ This skill implements the **Diverse Multi-Agent Debate (DMAD)** pattern. It is c
 - **A true devil's advocate is the only reliable disagreement-inducer (V2).** Across techniques for breaking consensus in multi-agent LLM teams, *only* a dedicated devil's advocate attacking the emerging answer produces genuine disagreement — soft role-framing and "please dissent" instructions test statistically indistinguishable from baseline. An LLM devil's advocate that challenges the recommendation measurably raises group decision accuracy (OpenReview 2026; IUI 2024). V2 adds this as a mandatory pass against the *consensus* — one devil's advocate vs the converged answer, not a standing advocates/skeptics split.
 - **Sycophancy collapses councils into premature consensus (V2).** LLMs defer — to each other and to the answer implied by the framing — which can drop a council below single-agent accuracy (Peacemaker-or-Troublemaker 2026; CONSENSAGENT). V2 adds a sycophancy guardrail to advisor + peer prompts and a structured independent-assessment step (Kahneman's Mediating Assessments Protocol, 2019) so the chairman judges key attributes separately *before* the holistic call.
 
-For stress-testing a known artifact (PR, draft, spec), use the separate `/adversarial-review` skill instead — single-critic adversarial probing is the right tool there.
+For a single-critic review of a finished PR or diff, use `/code-review` instead.
 
 ## When to Use
 
@@ -28,13 +28,13 @@ The council is for questions where **being wrong is expensive**.
 
 **Good for:** Architecture decisions, implementation plans, PR reviews, product decisions, migration strategies, API design, naming, pricing, scope decisions
 **Bad for:** Factual lookups, writing tasks, simple yes/no, anything with one obvious right answer
-**Use a different tool:** Single-critic stress test of an existing artifact → `/adversarial-review`
+**Use a different tool:** Single-critic review of a finished PR or diff → `/code-review`
 
 ## Flags
 
 | Flag | Effect |
 |------|--------|
-| `--quick` | Lite mode: 3 advisors + chairman, no peer review (4 calls instead of 11) |
+| `--quick` | Lite mode: 3 advisors + devil's advocate + chairman, no peer review (5 calls instead of 12) |
 | `--adaptive` | KS-statistic adaptive stopping. Run multi-round debate; halt when response distributions converge below epsilon for two consecutive rounds. Up to 94.5% cost cut on convergent questions. |
 | `--confidence` | Confidence-modulated synthesis. Each advisor rates own confidence (1–10) and rates each peer's confidence. Chairman synthesis is confidence-weighted, not majority-vote. Surfaces low-confidence consensus as a yellow flag. |
 | `--measure-diversity` | After advisors respond, score reasoning-footprint overlap across the responses. Report when the council agreed despite different reasoning methods — that's a signal the consensus may be theatrical. |
@@ -112,7 +112,7 @@ Don't add your own opinion. Don't steer toward an answer. If too vague, ask ONE 
 
 Launch all 5 advisors **simultaneously** using the Agent tool. Each advisor runs in parallel. Use a lightweight model (`haiku`) for advisors — they're doing focused analysis, not complex reasoning.
 
-**CRITICAL: Launch all 5 in a single message with 5 Agent tool calls.** Sequential execution lets earlier responses bleed into later ones and defeats the purpose.
+Launch all 5 in a single message with 5 Agent tool calls: sequential execution lets earlier responses bleed into later ones and defeats the purpose.
 
 Each advisor gets this prompt:
 
@@ -130,7 +130,7 @@ A user has brought this to the council:
 Apply your assigned reasoning method rigorously. Don't just state opinions — show your work using your method.
 
 Rules:
-- 150-300 words. No preamble. Straight into your analysis.
+- Keep it tight: the chairman reads all five. No preamble.
 - Name specific risks, opportunities, or issues — not vague concerns.
 - If reviewing code: cite specific files, functions, or patterns.
 - If reviewing a plan: point to specific steps, gaps, or sequencing issues.
@@ -190,20 +190,20 @@ You are reviewing the outputs of an LLM Council. Five advisors independently ans
 **Response D:** [randomized advisor response]
 **Response E:** [randomized advisor response]
 
-Answer these three questions. Be specific. Reference responses by letter.
+Answer these four questions. Be specific. Reference responses by letter.
 
 1. Which response is strongest? Why? (one sentence)
 2. Which has the biggest blind spot? What is it missing? (one sentence)
-3. What did ALL five responses miss that the council should consider? (This is the most valuable question — think hard.)
+3. What did all five responses miss that the council should consider? (This is the most valuable question.)
 4. **(V2)** Where these responses agree, is the agreement genuine — or could it be conformity to a shared framing? Flag any consensus that looks like deference rather than independent reasoning.
 
-Keep under 150 words. Be direct. No preamble.
+Be brief and direct; one sentence per question where it fits. No preamble.
 ```
 
-**If `--confidence` is enabled, append a fourth question:**
+**If `--confidence` is enabled, append a fifth question:**
 
 ```
-4. Rate your confidence in your answers above (1-10). What would change it?
+5. Rate your confidence in your answers above (1-10). What would change it?
 ```
 
 ### Step 3.5: Adaptive Stopping (`--adaptive` only)
@@ -242,7 +242,7 @@ This is the single highest-leverage V2 addition. The evidence is unambiguous: so
    - What does the consensus overlook that, if true, flips the decision?
    - Construct the concrete scenario in which this answer fails badly.
    - What evidence would the council need to see to abandon this answer — and is it actually present, or assumed?
-   Steelman the opposite of the consensus. 200 words max. End with: the ONE thing that, if the council can't rebut it, should change the verdict.
+   Steelman the opposite of the consensus, briefly. End with: the ONE thing that, if the council can't rebut it, should change the verdict.
    ```
 
 3. Feed the Devil's Advocate output to the chairman alongside everything else. This is not a 2-vs-2 advocates/skeptics structure from the start; it's one sharp attack on the *converged* answer, which is the configuration the research singles out.
@@ -333,12 +333,12 @@ Use for routine decisions, quick gut-checks, or when time matters more than exha
 |------|-------------|----------|
 | Full (default) | **12** (5 advisors + 5 reviewers + 1 devil's advocate + 1 chairman) | High-stakes decisions |
 | Quick (`--quick`) | **5** (3 advisors + 1 devil's advocate + 1 chairman) | Routine decisions, gut-checks |
-| Adaptive (`--adaptive`) | **7 to 27** (5 advisors × N rounds + 5 reviewers + devil's advocate + chairman, N ≤ 5 with early stop) | Open questions where convergence cost matters |
+| Adaptive (`--adaptive`) | **12 to 32** (5 advisors × N rounds + 5 reviewers + devil's advocate + chairman, N ≤ 5 with early stop) | Open questions where convergence cost matters |
 | Confidence (`--confidence`) | **12** (same as full, slightly longer prompts) | Decisions where calibrated certainty matters |
 | Measure-diversity (`--measure-diversity`) | **12** (adds a synchronous overlap-scoring step, no extra agent calls) | Verifying consensus is real, not theatrical |
 | Jury (`--jury`) | **+2** (3 chairmen instead of 1, ideally diverse models) | Close calls / high-stakes verdict reliability |
 
-Flags compose: `--adaptive --confidence --measure-diversity` together = up to 26 calls + diversity scoring + confidence weighting.
+Flags compose: `--adaptive --confidence --measure-diversity` together = up to 32 calls + diversity scoring + confidence weighting.
 
 Fast models for volume, good model for synthesis. The chairman's reasoning quality is what matters most.
 
@@ -350,28 +350,11 @@ Fast models for volume, good model for synthesis. The chairman's reasoning quali
 - **Don't council trivial questions.** The pre-flight check should catch these. If one right answer exists, just answer it.
 - **Context is critical.** Generic input = generic output. The auto-context step reads project files so advisors aren't flying blind.
 - **Same-model limitation.** This skill uses persona/method diversity (different reasoning methods on the same model), not model diversity (Karpathy's original used different LLMs). For the highest-stakes decisions, consider getting a second opinion from a different model family — or use `--measure-diversity` to verify the council didn't converge prematurely.
-- **Collaborative beats adversarial for open questions.** M3MADBench 2026: adversarial debate underperforms collaborative debate across all modalities. For stress-testing a *known artifact* (PR, draft, spec), reach for the separate `/adversarial-review` skill — different operation, different input.
+- **Collaborative beats adversarial for open questions.** M3MADBench 2026: adversarial debate underperforms collaborative debate across all modalities. For a single-critic review of a finished PR or diff, use `/code-review` — different operation, different input.
 - **Confidence calibration is only as good as the model's calibration.** Low-confidence dissent should still be taken seriously when the dissenter's reasoning is concrete and the majority's is vague.
 - **(V2) The Contrarian is NOT the Devil's Advocate.** The Contrarian inverts at the *start* (soft framing — tests baseline-equivalent at inducing real disagreement). The Step 3.7 Devil's Advocate attacks the *converged* answer — that's the configuration the evidence singles out. Never drop Step 3.7 to save a call; it's the highest-leverage step in the skill.
 - **(V2) Mediating Assessments come BEFORE the recommendation.** If the chairman writes the verdict first and back-fills the attribute scores, it has recreated the coherence bias the protocol exists to prevent. Score the attributes independently, then synthesize.
 - **(V2) `--jury` only helps if the judges differ.** Three runs of the same model is mostly theater. Use different model families, or at minimum independent contexts; treat 3-of-3 agreement as the real signal and any split as a genuine close call.
-
-## Changelog
-
-### V2.1 (2026-05-27)
-Removed the deprecated `--adversarial` mode entirely (flag, mode section, cost row, parse step). It contradicted the M3MADBench evidence, was superseded by V2's mandatory Devil's-Advocate-vs-consensus step, and caused real "isn't this the same as `/adversarial-review`?" confusion. The two skills stay cleanly separated: **council-review** = open decisions (with a built-in devil's advocate); **`/adversarial-review`** = stress-test a finished artifact. The "collaborative beats adversarial" evidence and the cross-link to `/adversarial-review` are kept.
-
-### V2 (2026-05-26)
-
-Optimized via `skillforge optimize`. Outcome-research brief: the V2 outcome-research brief. Each change is tied to evidence and targets the *decision outcome*, not packaging:
-
-- **Mandatory Devil's Advocate (Step 3.7)** attacking the *emerging consensus* — the one configuration shown to reliably induce genuine disagreement and raise accuracy (OpenReview 2026; IUI 2024). The Contrarian's start-of-debate inversion is soft framing and tests baseline-equivalent.
-- **Sycophancy guardrail** in advisor + peer prompts; new peer-review question separating genuine agreement from conformity (Peacemaker-or-Troublemaker 2026; CONSENSAGENT).
-- **Mediating Assessments** in chairman synthesis — score 3–5 independent attributes before the holistic call, fighting coherence bias (Kahneman/Lovallo/Sibony 2019).
-- **Outside-view / base-rate** check in the Executor + "How to verify" (reference-class forecasting; Kahneman/Tversky, Flyvbjerg).
-- **`--jury`** — 3 diverse-model chairmen for close calls (jury-of-judges / PoLL).
-
-**Verification.** Two passes. (1) Structured single-model eval on "monolith → microservices?": V1 3.2 → V2 4.6. (2) **Independent A/B (2026-05-27):** real separate-process agents (`claude -p`) on "seed startup → adopt Kubernetes?", advisors held constant across arms to isolate the chairman-layer change, scored by a **blind** judge (didn't know which verdict was which; V1 shown first to avoid order bias): **V1 3.8 → V2 4.8** (Decisiveness, Insight, Calibration, Actionability, Risk-surfacing). Biggest gains: Risk-surfacing 3→5 and Calibration 3→4. The judge's stated reasons for V2's win named exactly the V2 mechanisms — base-rate/outside-view, the Devil's-Advocate rebuttal, and independent attribute scoring. The advisor-layer changes (sycophancy guardrail, outside-view prompt) were held constant in this A/B and remain validated only by reasoning.
 
 ## Credits
 

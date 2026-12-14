@@ -34,6 +34,8 @@ b() { jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}'; }
 check 2 plain.jsonl "$(r /p/a.pdf)"
 check 2 plain.jsonl "$(r /p/A.PDF)"
 check 2 plain.jsonl '{"tool_name":"Read","agent_id":"x","tool_input":{"file_path":"/p/a.pdf","pages":"1-3"}}'
+sub=$(jq -n --arg t "$tmp/plain.jsonl" '{tool_name:"Read",agent_id:"x",transcript_path:$t,tool_input:{file_path:"/p/a.pdf"}}' | bash "$hook" 2>&1)
+grep -q 'allow pdf read' <<<"$sub" && { echo "FAIL subagent message offers allow pdf read"; fail=1; }
 check 2 plain.jsonl "$(r "$tmp/noext")"
 check 0 plain.jsonl "$(r "$tmp/plaintext")"
 check 0 plain.jsonl "$(r /p/missing-noext)"

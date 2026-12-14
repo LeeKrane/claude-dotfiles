@@ -18,7 +18,7 @@ Run, in `~/.claude`:
 
 Then:
 
-- **Remote has commits local lacks** (behind or diverged), or **remote changelog version > local**: stop. Tell the user to `git pull` (or rebase) first, then run `/dotfiles-apply` to bring this machine up to the pulled version, then re-run `/dotfiles-release`. Do not pull, merge, or rebase on their behalf.
+- **Remote has commits local lacks** (behind or diverged), or **remote changelog version > local**: stop. If behind, tell the user to run `/dotfiles-apply` (it pulls `--ff-only`, then applies); if diverged, to rebase onto `origin/main`, then run `/dotfiles-apply`. Then re-run `/dotfiles-release`. Do not pull, merge, or rebase on their behalf.
 - **Local equals or is ahead of remote**, and remote changelog version ≤ local: continue.
 
 ## 2. Inspect what changed

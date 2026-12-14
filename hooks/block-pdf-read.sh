@@ -56,7 +56,7 @@ case $(jq -r '.tool_name // empty' <<<"$in") in
   Bash) jq -r '.tool_input.command // empty' <<<"$in" | img_tool || exit 0 ;;
   *) exit 0 ;;
 esac
-[ -n "$(jq -r '.agent_id // empty' <<<"$in")" ] && block
+[ -n "$(jq -r '.agent_id // empty' <<<"$in")" ] && { msg="Blocked: direct PDF reads and PDF-to-image tools are off (token saving). Use the pdf2md skill (Skill tool, skill: pdf2md) and read the Markdown. A sub-agent cannot get this unblocked; if the Markdown is not enough, say so in your report to the lead."; block; }
 tp=$(jq -r '.transcript_path // empty' <<<"$in")
 sid=$(jq -r '.session_id // "none"' <<<"$in")
 if [ -f "$tp" ]; then

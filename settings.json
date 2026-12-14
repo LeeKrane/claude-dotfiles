@@ -147,16 +147,6 @@
         ]
       }
     ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.claude/hooks/inject-advisor.sh"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

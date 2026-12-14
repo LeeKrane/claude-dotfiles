@@ -1,8 +1,6 @@
 ## Sub-agents: delegate bulk work, cheapest model first
 
-Delegate via `Agent` when work is bulky: exploring unfamiliar code, reading many files, implementation, tests, review, or anything parallelizable. Main thread orchestrates, keeps context small, relays findings only.
-
-Inline (no sub-agent) when small and bounded: 1–3 tool calls on a known file or symbol with small output. Spawn overhead outweighs the saving there.
+Delegate via `Agent` when the payoff beats the overhead (each sub-agent re-reads context and you re-read its report): wide multi-file exploration, or sizeable independent tracks that run in parallel. Do the work yourself when a handful of tool calls finishes it, and keep verification of your own work in the main loop. Brief each sub-agent fully once; don't redo its work.
 
 Pass `model` explicitly on every `Agent` call:
 

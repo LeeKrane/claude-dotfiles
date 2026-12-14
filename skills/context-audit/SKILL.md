@@ -24,7 +24,7 @@ ran /context in this session, use that data. If not, ask:
 slash commands myself, but once I can see the breakdown I'll audit
 everything it flags."
 
-STOP HERE. Do NOT proceed to Step 2 until the user has ran /context. The context breakdown determines
+Wait for the user to run /context before Step 2: the context breakdown determines
 what to audit and in what order. Without it, the audit is guessing.
 Output the message above and wait for the user's next message.
 
@@ -35,8 +35,8 @@ smallest. Run checks in parallel where possible.
 
 ### MCP Servers
 
-Each server loads full tool definitions into context every turn
-(~15,000-20,000 tokens each).
+Servers whose tools aren't deferred load full tool definitions every
+turn; take the real per-server cost from /context.
 
 - Count configured servers from settings.json
 - Flag any with CLI alternatives (Playwright, Google Workspace, GitHub
@@ -65,7 +65,7 @@ as a single file.
 
 ### Skills
 
-Scan .claude/skills/*/SKILL.md. For each skill:
+Scan .claude/skills/*/SKILL.md and ~/.claude/skills/*/SKILL.md. For each skill:
 - Count lines (flag > 200, critical > 500)
 - Run the same five filters on instructions
 - Check for restated goals, hedging ("you may want to"), synonymous
