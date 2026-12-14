@@ -2,6 +2,10 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v55 — 2026-12-14
+
+`settings.json` env: removed `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` (it blocks the plan lookup Claude Desktop's Code Mode needs) and added `DISABLE_TELEMETRY=1`, `DISABLE_ERROR_REPORTING=1` and `DISABLE_BUG_COMMAND=1` in its place; server feature flags are now fetched, and the Nix package wrapper keeps the auto-updater off. Added `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`, so Claude Desktop offers Code Mode (with auto mode) in its Code tab. README (settings list) and SETUP.md (`claude-plain` note) updated. No plugin, hook, MCP or script changes. On other machines: on NixOS hosts `just switch` to `~/.dotfiles` `68d3b11` or later first, or `claude-plain` starts in Code Mode; then `git pull`, restart Claude Code, and accept Desktop's "Turn on Code Mode" prompt once per account.
+
 ## v54 — 2026-12-06
 
 `statusline-command.sh`: ctx bar turns red from 90% of `autoCompactWindow` (was 100%), warning that compaction is imminent; gold from 70% unchanged. README statusline row updated. No plugin, hook, MCP or settings changes. On other machines: `git pull`; no restart needed.
