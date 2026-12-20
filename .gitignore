@@ -14,6 +14,10 @@
 !hooks/
 !hooks/**
 
+!AGENTS.md
+!harness/
+!harness/**
+
 # Project settings and rules for this repo only. Never track .claude/worktrees/.
 !.claude/
 !.claude/settings.json

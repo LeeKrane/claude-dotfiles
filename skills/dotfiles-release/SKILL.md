@@ -21,6 +21,10 @@ Then:
 - **Remote has commits local lacks** (behind or diverged), or **remote changelog version > local**: stop. If behind, tell the user to run `/dotfiles-apply` (it pulls `--ff-only`, then applies); if diverged, to rebase onto `origin/main`, then run `/dotfiles-apply`. Then re-run `/dotfiles-release`. Do not pull, merge, or rebase on their behalf.
 - **Local equals or is ahead of remote**, and remote changelog version ≤ local: continue.
 
+## 1b. Pre-flight checks
+
+In `~/.claude`, run `bash harness/lint-skills.sh`, every `harness/test-*.sh` and `hooks/test-*.sh` with `bash`, and `bash harness/sync.sh --check`. Abort the release on any failure and report it.
+
 ## 2. Inspect what changed
 
 Run, in `~/.claude`:

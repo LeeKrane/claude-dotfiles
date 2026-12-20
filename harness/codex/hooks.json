@@ -1,0 +1,10 @@
+{"hooks":{
+ "SessionStart":[{"matcher":"startup|resume|clear|compact|fork","hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" context","timeout":20}]}],
+ "PreToolUse":[{"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/adapt.sh\" codex","timeout":10,"onFailure":"block","statusMessage":"Guard"}]}],
+ "UserPromptSubmit":[
+  {"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" session-init","timeout":20}]},
+  {"hooks":[{"type":"command","command":"codegraph prompt-hook","timeout":60,"statusMessage":"Checking CodeGraph","additionalContextLimit":10000}]}
+ ],
+ "PostToolUse":[{"matcher":".*","hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" observation","timeout":5}]}],
+ "Stop":[{"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" summarize","timeout":60}]}]
+}}

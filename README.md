@@ -2,11 +2,16 @@
 
 Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.claude`. New machine: see `SETUP.md`. Claude Code is routed through the teamclaude proxy by the shell environment, not by `settings.json` — see the note at the top of `SETUP.md`.
 
+Codex support: `harness/` and `hooks/adapt.sh` link these rules, skills, hooks and MCP servers into Codex, with `codex` and `agent` wrappers, handoffs between Claude and Codex (`agent switch`) and a check (`agent verify codex`). Setup, limits and rollback: the "Codex" section of `SETUP.md`.
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `CLAUDE.md` | Global instructions loaded into every session |
+| `CLAUDE.md` | Global instructions loaded into every Claude session: imports `harness/AGENTS.md` and adds the Claude-only rules (model tiers, code review, file writes) |
+| `harness/AGENTS.md` | The rules both Claude Code and Codex read; `~/.codex/AGENTS.md` links to it |
+| `AGENTS.md` | Link to `.claude/CLAUDE.md`, so Codex reads this repo's own project rules |
+| `harness/` | Codex support (self-authored): `run.sh` (the `codex` wrapper: adds `harness/codex/overrides` as `-c` flags, removes Claude and teamclaude variables), `agent.sh` (`agent codex`, `agent switch`, `agent verify`), `sync.sh` and `merge-json.sh` (link rules and skills, merge `harness/codex/hooks.json` into `~/.codex/hooks.json`), `verify.sh`, `handoff.sh` and `last-session.sh` (handoffs and session digests), `lint-skills.sh` with `skills.allow`, `claude-mem-mcp.sh`, and a `test-*.sh` per script that prints `ALL PASS` |
 | `settings.json` | Permissions, hooks, model, statusline, plugins |
 | `statusline-command.sh` | Statusline script (model, context fill (tokens from `current_usage`) as a 10-segment bar of the `autoCompactWindow` from `settings.json` (full = compaction, label `NNNK/<window>K`; green below 70% of the window, gold from 70%, red from 90%), 5h/7d limits with ↻ reset times, pace-aware 7d color, prompt-cache flame/snowflake) |
 | `output-styles/minimal.md` | Custom `Minimal` output style selected by `outputStyle` in `settings.json` (self-authored) |
@@ -19,6 +24,8 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 | `hooks/test-patch-claude-mem-quota.sh` | Test for that hook: `bash ~/.claude/hooks/test-patch-claude-mem-quota.sh` prints `ALL PASS` |
 | `hooks/claude-mem-account-switch.sh` | SessionStart and UserPromptSubmit hook: when teamclaude's current account changes, clears claude-mem's quota pause and restarts the worker once (self-authored) |
 | `hooks/test-claude-mem-account-switch.sh` | Test for that hook: prints `ALL PASS` |
+| `hooks/adapt.sh`, `hooks/test-adapt.sh` | Codex PreToolUse adapter in front of `block-env-access.sh`: turns a Codex shell call or `apply_patch` into the form the guard reads and denies when it cannot (self-authored) |
+| `hooks/claude-mem-codex.sh`, `hooks/test-claude-mem-codex.sh` | Codex SessionStart, UserPromptSubmit, PostToolUse and Stop hook: sends the Codex session to the local claude-mem worker; does nothing when the worker is not running (self-authored) |
 | `.github/workflows/update-audit.yml`, `audit/` | Weekly audit-only CI (Mondays 06:00 UTC + manual): lists pending updates for plugins, CLIs and pinned skills as one labelled issue; no installs, no SkillSpector. `audit/audit.mjs`, `inventory.json`, `baseline.json`, `snapshot.sh` (run after plugin updates); reference in `docs/update-audit-ci.md` (self-authored) |
 | `.claude/settings.json` | Project settings for this repo only: `worktree.bgIsolation: "none"`, so background sessions edit `main` in place |
 | `.claude/CLAUDE.md` | Rules for this repo only: edit on `main`, never commit; only `/dotfiles-release` commits |
@@ -28,6 +35,7 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 | `skills/dotfiles-release/` | `/dotfiles-release` skill (self-authored) |
 | `skills/skill-scout/` | `skill-scout` skill (self-authored) |
 | `skills/repo-skills/` | `/repo-skills` skill (self-authored) |
+| `skills/switch-handoff/` | `switch-handoff` skill (self-authored) |
 | `skills/context-audit/` | `context-audit` skill (third-party, source unknown) |
 | `skills/council-review/` | `council-review` skill (DMAD 5-advisor council; ngmeyer/skills, via `npx skills`) |
 | `skills/handoff/` | `handoff` skill (mattpocock/skills, via `npx skills`) |
@@ -106,6 +114,8 @@ Personal global configuration for Claude Code (`~/.claude`). Clone into `~/.clau
 
 ## CLAUDE.md
 
+The shared rules live in `harness/AGENTS.md`, which `CLAUDE.md` imports and Codex reads directly; only model tiers, code review and file writes stay in `CLAUDE.md`.
+
 - **Sub-agents** — delegate only when the payoff beats the overhead (wide multi-file exploration, sizeable independent parallel tracks); work a handful of tool calls finishes, and verification of one's own work, stay in the main loop. Every `Agent` call names its model, cheapest first (haiku for lookups/mechanical edits, sonnet for implementation, opus only for finished-diff review or security-critical code).
 - **RTK** — search with Bash (rg/grep/find) so the RTK hook compacts output; read known files with Read.
 - **File writes** — create and change files only with Write/Edit/NotebookEdit or the REPL `write()`/`edit()` helpers, never through Bash, because the watermarks-remover hook only cleans files written by those tools. Exceptions: build/formatter output and `jq` settings merges.
@@ -128,6 +138,7 @@ Some skills are *repo-scoped*: vetted and wanted, but deliberately never install
 - `/pdf2md` — converts a PDF to Markdown with the local `anydoc` CLI, then a sonnet subagent removes layout noise (page furniture, glyph bullets, table-packed pages) without dropping content; the main thread verifies with a word diff against the raw conversion. The PDF itself is never read: `hooks/block-pdf-read.sh` blocks the Read tool on PDFs and PDF-to-image tools, and the user lifts it for one call by typing `allow pdf read`. Needs `anydoc` on PATH (NixOS dotfiles `pkgs/anydoc`).
 - `skill-scout` — vets named skills/plugins, or picks from a findskills.org/skills.sh search, on what they do: per candidate a short Pros / Cons / Conflicts (against installed skills, hooks, CLAUDE.md) / SkillSpector security block, then asks global skill, repo skill (registered in REPO-SKILLS.md) or skip, then offers only the integrations that fit: a hook, a global CLAUDE.md line, or a project CLAUDE.md line for repo skills. Also `/skill-scout`.
 - `/repo-skills` — reads `REPO-SKILLS.md`, matches each entry's signals (repo name, deps, files, user phrasing) against the current project, reports a match table, and on approval installs a pinned copy (or a copy of a vendored skill from `vendor/`) under the project's `.claude/skills/<name>/` (excluded via `.git/info/exclude`) or re-enables a plugin in its `.claude/settings.local.json`, installs any entries named in its `Requires` field first, then deep-merges the entry's Setup `config:` fragments (hooks included) into that file, appends its `claude-md:` lines to the project's `CLAUDE.md` (a `setup-only` action applies both to an already-installed skill) and lists `manual:` items as follow-ups. Never global. `--list` reports without changing anything.
+- `switch-handoff` — passes the current task to another agent session (Claude Code or Codex) through a file in the repo's git-ignored `.handoff/`, or picks up a task another session handed off; with nothing pending it can build a redacted digest of the other agent's last session, after asking.
 
 ### Installed skills (third-party; source per entry)
 

@@ -49,6 +49,10 @@ For each version from `installed + 1` up to `latest`, in order:
 
 If an action fails, stop applying further versions, leave `.dotfiles-version` at the last version that fully succeeded, and report the failure clearly.
 
+## 4b. Sync the Codex harness
+
+Run this whenever the pull in step 0 succeeded, including when a later apply action failed or nothing was pending. Skip it only when the apply stopped before or at the pull. Run `bash ~/.claude/harness/sync.sh`, then `bash ~/.claude/harness/verify.sh codex` when `codex` is on `PATH`. Relay both outputs verbatim. A failed verify does not abort the apply. For `FAIL guard-trust` add: start `codex` on this machine and trust the hooks.
+
 ## 5. Final report
 
 Summarize:

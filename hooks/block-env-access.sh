@@ -10,7 +10,7 @@ hits=$(printf '%s\n' "$cmd" \
   | grep -vE '\.(example|sample|template|tpl|dist)$')
 
 if [ -n "$hits" ]; then
-  echo "Blocked: command touches a .env file ($(echo "$hits" | head -1)). Secrets stay out of Claude's reach; use a template such as .env.example instead." >&2
+  echo "Blocked: command touches a .env file ($(echo "$hits" | head -1)). Secrets stay out of the agent's reach; use a template such as .env.example instead." >&2
   exit 2
 fi
 exit 0

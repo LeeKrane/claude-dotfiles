@@ -131,6 +131,104 @@ skill-scout's search calls `npx skills find <term>` (same CLI, already covered a
 
 `REPO-SKILLS.md` lists skills that are vetted but never installed globally (currently `video-shotcraft`, `brag`, `obsidian-notes-creator`, and for `krane-solutions-business-orchestration` `hormozi-offer`, `pricing-strategy`, `business-model`, `objection-destroyer`, `marketing-council` (manual-only), for `KraneticFitness` the 11-skill `replica-skill` pack, `convert-documents-to-markdown` (anydoc, vendored with local edits in `vendor/`, needs the `anydoc` CLI from the NixOS dotfiles), `pdf-to-obsidian-notes` (self-authored in `vendor/`, `Requires` the anydoc and obsidian-notes-creator entries), for both `KraneticFitness` and `krane-solutions-business-orchestration` `condom` (manual-only), `playwright-cli`, `security-audit` and `create-formal-verification-skill`). It also holds `plugin`-type entries for skills that `settings.json` `skillOverrides` turns off globally (`engineering-skills`, `codebase-cleanup`, `office-documents`, `pocock-extras`) and for the globally disabled impeccable plugin (`frontend-design`). Nothing to do on a fresh machine. In a project that wants one, run `/repo-skills`. It installs a pinned copy into that project's `.claude/skills/` only, or for a `plugin` entry writes its `skillOverrides` `"on"` or `enabledPlugins` fragment into that project's `.claude/settings.local.json`.
 
+## 6d. Codex (optional)
+
+This repo also drives OpenAI Codex. `harness/` and `hooks/adapt.sh` link the rules, skills, hooks and MCP servers into `~/.codex` and `~/.agents`, so Codex works from the same source as Claude Code.
+
+**What you get:**
+
+| Want | Do |
+|---|---|
+| start Codex or Claude | `codex` / `claude`, or `agent codex` / `agent claude` |
+| pass the task to the other agent | say "hand off to codex" (or `/switch-handoff`, `$switch-handoff`), then "pick up the handoff" in the other session |
+| start the other agent on the task | `agent switch codex` / `agent switch claude` |
+| the source session is dead | the same `agent switch`. It asks before it adds a digest of the last conversation; `--digest` and `--git-only` answer in advance |
+| `agent switch codex` refuses (verify failed) | fix what verify names, or start `codex` directly and say "pick up the handoff" |
+| reuse the last handoff | `agent switch --last codex` |
+| check the setup | `agent verify codex`, and `--live` after a Codex update that touched hooks |
+
+**Install.** On NixOS hosts managed by `~/.dotfiles`, `modules/home/desktop/agents.nix` installs two wrappers, `codex` and `agent`; run `just switch` there. On other systems, install Codex with npm and add the same two wrappers as scripts in `~/.local/bin`. They must be scripts, not shell functions: zsh and `agent.sh` would bypass a fish or bash function. Print the real binary path once with `echo "$(npm prefix -g)/bin/codex"` and paste that absolute path in place of `CODEX_BIN` below:
+
+```
+npm install -g @openai/codex
+```
+
+`~/.local/bin/codex`:
+
+```
+#!/usr/bin/env bash
+exec "$HOME/.claude/harness/run.sh" codex CODEX_BIN "$@"
+```
+
+`~/.local/bin/agent`:
+
+```
+#!/usr/bin/env bash
+exec "$HOME/.claude/harness/agent.sh" "$@"
+```
+
+Make both executable with `chmod +x`, and keep `~/.local/bin` first on `PATH`. The `codex` wrapper must live in a different directory than the real binary, and come first on `PATH`; otherwise it would exec itself. Then run `bash ~/.claude/harness/sync.sh`.
+
+Only the `codex` on `PATH` gets the overrides and the environment scrub. On NixOS hosts managed by `~/.dotfiles`, the same module installs the ChatGPT desktop app (it holds the Codex view) with that wrapper as its agent binary, so the app gets the overrides too; start it with `chatgpt`. The app reads the overrides when it starts: restart it after a change to `harness/codex/overrides`. Elsewhere, a Codex desktop app or IDE extension starts the raw binary: it still gets the rules, skills and hooks, but no `CLAUDE.md` fallback and no MCP servers.
+
+**First sitting.** Each step names what proves it. A step that fails stops the sitting; the fallback is in brackets.
+
+1. **Activate.** `just switch` in `~/.dotfiles`. Proof: `grep -c harness/run.sh "$(command -v codex)"` prints 1, in fish and in `zsh -c`. If the `CLAUDE.md` change that points Claude at `harness/AGENTS.md` was deferred: make it now, start a new Claude session, and check that `/memory` lists `harness/AGENTS.md` [if it does not: restore `CLAUDE.md` from git. Claude then keeps its full file and Codex reads `harness/AGENTS.md`].
+2. **Log in.** `codex login` in a plain terminal, not inside a `claude` session. Pick the model inside Codex.
+3. **Trust.** Start `codex` directly; `agent codex` refuses until the hooks are trusted. In the "Hooks need review" dialog, or in `/hooks`, trust the hooks. Trust the project when asked.
+4. **Plugins.** Note `sha256sum ~/.claude/harness/AGENTS.md`. Install superpowers through `/plugins` in Codex, and caveman with `npx -y github:JuliusBrussee/caveman -- --only codex`. The hash must be unchanged afterwards: an installer that appends to `~/.codex/AGENTS.md` would write through the link into the repo [if it changed: move the added text out]. Then `bash ~/.claude/harness/sync.sh`, restart `codex`, and trust the hooks the plugins added. `agent verify codex` warns with the install command when either plugin is missing.
+5. **Verify.** `agent verify codex`: every check `ok` [if `FAIL guard-trust` stays although `/hooks` shows the guard as trusted: Codex writes the trust record in another form than the tests expect. Look at the `hooks.state` entries in `~/.codex/config.toml` and fix the pattern of check 11 and its tests]. Then `agent verify codex --live`: `ok live` [if it says `inconclusive` although a `wc -c` on a `.env` file asked for in the TUI is blocked: neither signal reaches the script, and the block in the TUI is the live proof].
+6. **Claude to Codex, both alive.** In Claude, mid-task: "hand off to codex". In a running Codex session in the same repo: "pick up the handoff". Codex states the goal from the file and continues. `git status` shows no handoff file.
+7. **Codex to Claude.** In Codex: `$switch-handoff`, then `agent switch claude` in a new terminal.
+8. **Dead source.** Close a Claude session mid-task without a handoff. `agent switch codex` asks whether to add the digest and names OpenAI: answer `y`. Codex states the goal from the digest and waits for confirmation. Read the `.digest.md` once: it must hold conversation text only [if it reports no session, the slug rule is wrong for this path]. Repeat with the answer `n`: the file holds the git state only. With several recent sessions it lists them first: pick by number.
+9. **Two at once.** Two pending handoffs for Codex in one repo: `agent switch codex` lists both goals; pick one. A second `agent switch codex` takes the other without asking. A handoff written for Claude never shows in that list.
+10. **Parallel review.** With Claude still working in a repo, hand a review of its diff to Codex. Codex reviews, changes nothing it was not asked to, and hands the result back.
+11. **Manual-only skill.** In Codex, `$to-spec` runs the skill, and `/skills` shows `ponytail` [if `$to-spec` is not found: type `follow ~/.claude/skills/to-spec/SKILL.md`].
+12. **Tools.** In Codex: a memory search returns a note from a past Claude session; `/mcp` lists codegraph and claude-mem; a `git status` call shows as `rtk git status`.
+
+**Optional lines for `~/.codex/config.toml`** (your choice): `sandbox_mode = "workspace-write"`, and under `[sandbox_workspace_write]`: `network_access = true` and `writable_roots = ["~/.local/share/rtk"]`. The last one lets RTK record its savings from inside the sandbox.
+
+**A repo whose `CLAUDE.md` uses `@` imports:** Codex does not expand them. Move the body to `AGENTS.md` and make `CLAUDE.md` the single line `@AGENTS.md`.
+
+**Removing a managed hook:** an entry removed from `harness/codex/hooks.json` later is removed from the live file by the next sync, because it still contains `/.claude/hooks/`. An entry without that marker must be deleted by hand.
+
+**Rollback:** `bash ~/.claude/harness/sync.sh --unlink`. It also removes a `codegraph prompt-hook` entry.
+
+### What differs in Codex
+
+Claude-only, with what replaces it:
+
+- advisor, statusline, output styles: nothing.
+- Code Mode: `harness/codex/overrides` switches it on (`features.code_mode=true`); Codex 0.174.0 marks it under development. The guard was seen blocking a shell call and an `apply_patch` made through the exec tool on 2026-12-20; `agent verify codex --live` re-checks it after a Codex update.
+- Memory: `harness/codex/overrides` switches on Codex's own memory (`features.memories=true`). Codex summarises finished chats in the background on the Codex quota and adds the result to new sessions. The store is `~/.codex/memories*`, per machine and apart from claude-mem: Claude does not see it, and Codex sessions are still not recorded in claude-mem.
+- the hooks that enforce ponytail, inject the advisor and ponytail into sub-agents, log the advisor (`log-advisor.sh`), switch the claude-mem account and patch its quota (`patch-claude-mem-quota.sh`): the prose rules carry over, the enforcement does not.
+- the PDF guard: the `pdf2md` skill is linked, nothing blocks a direct read.
+- watermark cleaning after writes: the pre-commit hook still runs.
+- the Read/Grep denies for `node_modules`, `dist`, `.nuxt`, `.output`, `.data`, `.cache`: nothing.
+- claude.ai connectors (Linear, Docs): nothing.
+- claude-mem: search, and recording through four hooks (`hooks/claude-mem-codex.sh` on SessionStart, UserPromptSubmit, PostToolUse and Stop). The hooks send the session to the local claude-mem worker and do nothing when it is not running; Claude Code starts it. `CLAUDE_MEM_PROVIDER_BY_SOURCE` in `~/.claude-mem/settings.json` is `{"codex":"codex"}`, so the worker summarises Codex sessions through the Codex login and not through Claude. Set that key once per machine: `jq '.CLAUDE_MEM_PROVIDER_BY_SOURCE = "{\"codex\":\"codex\"}"'` into a temp file, then move it over the settings file. Without the key, Codex sessions are summarised by Claude on the Claude account.
+- model tiers for sub-agents: Codex picks; an optional `[agents]` default in `config.toml` is your choice.
+
+Limits in Codex:
+
+- A hook runs only after the user trusted it. Codex asks at startup in the TUI. `codex exec` skips an untrusted hook without a message. `verify.sh` fails on a missing or switched-off trust record; a changed declaration shows only in the TUI dialog and in `--live`.
+- The guard checks shell commands and `apply_patch` only. MCP tools and the other Codex tools are not checked, and `write_stdin` and hosted tools fire no PreToolUse hook at all. Hooks are "a guardrail, not a complete enforcement boundary".
+- Codex runs each hook through `$SHELL -lc`, so a login shell starts per tool call (about 50 ms with fish here). Text that the shell's startup files print would break the RTK rewrite, not the guard. `verify.sh` check 9 runs the hook the same way.
+- Handoffs need a git repo. Elsewhere, paste the handoff text into the other session.
+- The workspace sandbox mounts `.git`, `.agents` and `.codex` read-only, and `~/.local/share/rtk` with the rest of the home, so RTK works but records no savings unless that path is a writable root.
+- `-c` overrides beat a repo's own `.codex/config.toml` for the same key. That concerns `project_doc_fallback_filenames` and the two MCP servers only.
+- If another tool that reads `~/.agents/skills` is installed (agy), it sees the eight manual-only skills without a gate. The Google plan handles that.
+
+Limits in both agents: the `.env` guard matches literal path tokens only, and `~/.config/teamclaude.json` is readable through a shell.
+
+### Not covered
+
+- **The Google harness (agy, Gemini CLI):** `docs/superpowers/plans/2026-12-18-google-harness.md`.
+- **Codex sessions in the Agents side panel.** The panel reads `claude agents --json`.
+- **A notice when Claude's quota runs out** that offers `agent switch codex`.
+- **A Codex account pool through teamclaude.** There are 0 Codex accounts today.
+- **Headless cross-review** (`codex exec` called from a Claude session). The handoff covers review with both sessions open.
+
 ## 7. Verify
 
 ```

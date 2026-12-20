@@ -2,6 +2,19 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v57 — 2026-12-20
+
+Codex support: Claude Code and Codex now share this repo's rules, skills, hooks and MCP servers, and can hand a task to each other.
+
+- **Rules:** most of `CLAUDE.md` moved to the new `harness/AGENTS.md`, which `CLAUDE.md` imports with `@harness/AGENTS.md`; model tiers, code review and file writes stay in `CLAUDE.md`. `harness/AGENTS.md` gained "Parallel sessions" and "Outside Claude Code" sections. The v56 sub-agent wording is carried over. New root `AGENTS.md` links to `.claude/CLAUDE.md`.
+- **New `harness/`:** `run.sh` (the `codex` wrapper: passes `harness/codex/overrides` as `-c` flags and removes Claude and teamclaude variables), `agent.sh` (`agent codex`, `agent switch <claude|codex>`, `agent verify codex [--live]`), `sync.sh` with `merge-json.sh` (links `~/.codex/AGENTS.md` and `~/.agents/skills/<name>`, merges `harness/codex/hooks.json` into `~/.codex/hooks.json`), `verify.sh` (14 offline checks), `handoff.sh` and `last-session.sh`, `lint-skills.sh` with `skills.allow`, `claude-mem-mcp.sh`, and a test per script.
+- **Codex overrides:** `CLAUDE.md` as fallback project file, MCP servers `codegraph` and `claude-mem`, `features.code_mode=true`, `features.memories=true`.
+- **Hooks:** new `hooks/adapt.sh` (Codex PreToolUse adapter in front of `block-env-access.sh`) and `hooks/claude-mem-codex.sh` (records Codex sessions into claude-mem on SessionStart, UserPromptSubmit, PostToolUse and Stop), each with a test. `block-env-access.sh` now says "the agent's reach" in its message.
+- **Skills:** new `switch-handoff`. Nine manual-only skills gained `agents/openai.yaml` so Codex does not start them by itself. `/dotfiles-apply` has a new step 4b that runs `harness/sync.sh` and `harness/verify.sh codex`; `/dotfiles-release` has a new step 1b that runs the lint, every test and `sync.sh --check`.
+- **Other:** `.gitignore` now tracks `AGENTS.md` and `harness/`. Added `docs/superpowers/plans/2026-12-16-multi-harness-switching.md` (with the sitting results), `docs/superpowers/plans/2026-12-18-google-harness.md` and `docs/research/2026-12-20-chatgpt-pro-personal-vs-business.md`. README and SETUP.md (new section 6d "Codex") updated.
+
+No `settings.json`, Claude plugin or marketplace changes. On other machines: `/dotfiles-apply` runs `harness/sync.sh` and `harness/verify.sh codex` and shows their output. For Codex itself follow SETUP.md section 6d once per machine: on NixOS hosts `just switch` to a `~/.dotfiles` that has `modules/home/desktop/agents.nix` (wrappers `codex` and `agent`, ChatGPT desktop app), then `codex login` in a plain terminal, trust the hooks in Codex, install the superpowers and caveman plugins for Codex, and set `CLAUDE_MEM_PROVIDER_BY_SOURCE` to `{"codex":"codex"}` in `~/.claude-mem/settings.json`. Until the hooks are trusted there, verify reports `FAIL guard-trust`.
+
 ## v56 — 2026-12-14
 
 Prompt and hook cleanup from a prompt audit and a harness audit for current models.
