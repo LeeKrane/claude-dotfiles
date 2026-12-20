@@ -23,5 +23,11 @@ check skip caveman:cavecrew-investigator 'find x'
 check skip caveman:cavecrew-reviewer 'review x'
 check skip general-purpose 'implement x, Follow Ponytail.'
 check skip general-purpose 'implement x' remote
+codex() { jq -nc --arg type "$1" '{hook_event_name:"SubagentStart",agent_type:$type}' | bash "$hook"; }
+expected=$(run general-purpose x | jq -r '.hookSpecificOutput.updatedInput.prompt | split("\n\n")[1]')
+[ -n "$expected" ] && [ "$(codex default)" = "$expected" ] || { echo "FAIL Codex default"; fail=1; }
+for type in explorer Plan custom-reviewer custom-investigator; do
+  [ -z "$(codex "$type")" ] || { echo "FAIL Codex $type"; fail=1; }
+done
 [ $fail = 0 ] && echo "ALL PASS"
 exit $fail

@@ -9,7 +9,9 @@ setup() {
   B=$HOME/bin
   T=$C/hooks.json
   MG=$R/harness/codex/hooks.json
-  mkdir -p "$R/harness/codex" "$C" "$B"
+  B2=$HOME/bin2
+  mkdir -p "$R/harness/codex" "$C" "$B" "$B2"
+  ln -s "$(type -aP rm | tail -n1)" "$B2/rm"
   for c in bash jq ln rm mv mkdir readlink mktemp cmp dirname grep cat awk cp; do
     ln -s "$(command -v $c)" "$B/$c"
   done
@@ -32,8 +34,8 @@ gate() {
   printf 'policy:\n  allow_implicit_invocation: false\n' >"$R/skills/$1/agents/openai.yaml"
 }
 
-run() { PATH=$B REPO=$R CODEX_HOME=$C "$BASH" "$here/sync.sh" "$@" 2>&1; }
-mj() { PATH=$B "$BASH" "$here/merge-json.sh" "$@" 2>&1; }
+run() { PATH=$B:$B2 REPO=$R CODEX_HOME=$C "$BASH" "$here/sync.sh" "$@" 2>&1; }
+mj() { PATH=$B:$B2 "$BASH" "$here/merge-json.sh" "$@" 2>&1; }
 old() { touch -h -d @946684800 "$@"; }
 mtime() { stat -c %Y "$1"; }
 

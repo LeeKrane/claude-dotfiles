@@ -10,6 +10,10 @@ for v in HTTPS_PROXY https_proxy HTTP_PROXY http_proxy ALL_PROXY all_proxy; do
 done
 case ${NODE_EXTRA_CA_CERTS:-} in *teamclaude-ca.pem) unset NODE_EXTRA_CA_CERTS ;; esac
 
+if [[ $1 == app-server && $CODEX_HOME == */claude-mem-codex-app-server-*/codex-home ]]; then
+  exec "$bin" "$@"
+fi
+
 overrides=$(dirname "$0")/$harness/overrides
 [ -f "$overrides" ] || { echo "run: harness/$harness/overrides missing" >&2; exit 1; }
 flags=()

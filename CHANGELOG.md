@@ -2,6 +2,17 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v58 — 2026-12-20
+
+Default model Fable, ponytail for Codex sub-agents, and two Codex wrapper and test fixes.
+
+- **Settings:** `settings.json` `model` changed from `sonnet` to `fable`. `advisorModel` stays `opus`.
+- **Hooks:** `harness/codex/hooks.json` registers `hooks/inject-ponytail-agent.sh` on Codex `SubagentStart`. The script now also handles that event: it prints the ponytail line for sub-agents that may write code and skips `explorer`, `Plan`, investigators and reviewers. Its Claude PreToolUse behaviour is unchanged. `test-inject-ponytail-agent.sh` covers the Codex cases.
+- **Harness:** `harness/run.sh` starts `codex app-server` without the overrides when `CODEX_HOME` is claude-mem's observer home (`*/claude-mem-codex-app-server-*/codex-home`); every other call keeps them. `test-run.sh` covers both cases.
+- **Tests:** `harness/test-sync.sh` puts the real `rm` in a second directory of its test `PATH`, so it passes inside Claude Code, whose `rm` guard on `PATH` calls the next `rm`.
+
+No plugin, marketplace, skill or MCP changes. On other machines: `/dotfiles-apply` runs `harness/sync.sh`, which merges the new `SubagentStart` entry into `~/.codex/hooks.json`; then trust the new hook in Codex (`/hooks`). README and SETUP.md updated.
+
 ## v57 — 2026-12-20
 
 Codex support: Claude Code and Codex now share this repo's rules, skills, hooks and MCP servers, and can hand a task to each other.

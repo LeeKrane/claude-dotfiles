@@ -207,6 +207,7 @@ Claude-only, with what replaces it:
 - the Read/Grep denies for `node_modules`, `dist`, `.nuxt`, `.output`, `.data`, `.cache`: nothing.
 - claude.ai connectors (Linear, Docs): nothing.
 - claude-mem: search, and recording through four hooks (`hooks/claude-mem-codex.sh` on SessionStart, UserPromptSubmit, PostToolUse and Stop). The hooks send the session to the local claude-mem worker and do nothing when it is not running; Claude Code starts it. `CLAUDE_MEM_PROVIDER_BY_SOURCE` in `~/.claude-mem/settings.json` is `{"codex":"codex"}`, so the worker summarises Codex sessions through the Codex login and not through Claude. Set that key once per machine: `jq '.CLAUDE_MEM_PROVIDER_BY_SOURCE = "{\"codex\":\"codex\"}"'` into a temp file, then move it over the settings file. Without the key, Codex sessions are summarised by Claude on the Claude account.
+- ponytail for sub-agents: `hooks/inject-ponytail-agent.sh` runs on SubagentStart and prints the ponytail line for sub-agents that may write code (not for `explorer`, `Plan`, investigators and reviewers). After a sync that adds it, trust the new hook in Codex.
 - model tiers for sub-agents: Codex picks; an optional `[agents]` default in `config.toml` is your choice.
 
 Limits in Codex:

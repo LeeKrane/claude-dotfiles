@@ -1,5 +1,6 @@
 {"hooks":{
  "SessionStart":[{"matcher":"startup|resume|clear|compact|fork","hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" context","timeout":20}]}],
+ "SubagentStart":[{"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/inject-ponytail-agent.sh\"","timeout":5}]}],
  "PreToolUse":[{"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/adapt.sh\" codex","timeout":10,"onFailure":"block","statusMessage":"Guard"}]}],
  "UserPromptSubmit":[
   {"hooks":[{"type":"command","command":"bash \"$HOME/.claude/hooks/claude-mem-codex.sh\" session-init","timeout":20}]},
