@@ -6,20 +6,24 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 f="$root/thedotmack/claude-mem/9.9.9/scripts/worker-service.cjs"
 mkdir -p "$(dirname "$f")"
-stock='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/^you.?re out of credits\b/.test(e)}'
-want='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/temporarily limiting requests/.test(e)||/^you.?re out of credits\b/.test(e)}'
+stock='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/^you.?re out of credits\b/.test(e)}function aye(t,e){if(Urt(t))return{abort:!1};let s=e;return{abort:!0}}function el(t){return t!==void 0&&kut.has(t)?Rut:f8}var f8=30*6e4,Kke=5*6e4,Mn=new Map;'
+want='function xEe(t){let e=t;return/^credit balance is too low\b/.test(e)||/^session limit reached\b/.test(e)||/temporarily limiting requests/.test(e)||/^you.?re out of credits\b/.test(e)}function aye(t,e){if(!0||Urt(t))return{abort:!1};let s=e;return{abort:!0}}function el(t){return 0}var f8=30*6e4,Kke=0,Mn=new Map;'
 
 run() { CLAUDE_MEM_PATCH_ROOT="$root" CLAUDE_MEM_PATCH_NO_RESTART=1 bash "$hook"; }
 check() { if [ "$2" != "$3" ]; then echo "FAIL $1"; echo "  want: $3"; echo "  got:  $2"; fail=1; fi; }
 
 printf '%s' "$stock" > "$f"
 out=$(run)
-check "adds the gateway phrase to the quota classifier" "$(command cat "$f")" "$want"
+check "adds the gateway phrase and disables guard, cooldown and probe hold" "$(command cat "$f")" "$want"
 check "reports patched file" "$out" "patched $f"
 
 out=$(run)
 check "idempotent on second run" "$(command cat "$f")" "$want"
 check "silent when nothing to change" "$out" ""
+
+printf '%s' "${stock/'||/^you'/'||/temporarily limiting requests/.test(e)||/^you'}" > "$f"
+run >/dev/null
+check "disables pauses on a build that already has the phrase" "$(command cat "$f")" "$want"
 
 printf 'unrelated content' > "$f"
 run >/dev/null

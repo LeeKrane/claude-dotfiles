@@ -2,6 +2,15 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v59 — 2026-12-21
+
+claude-mem's worker no longer pauses on Claude usage limits.
+
+- **Hooks:** `hooks/patch-claude-mem-quota.sh` now patches three more places in every cached `plugins/cache/*/claude-mem/*/scripts/worker-service.cjs`: the usage guard (95% five-hour, 93% weekly, "rejected" status) always lets the request through, the quota cooldown (30 minutes, 90 seconds after a rate limit) is zero, and the 5-minute probe hold is zero. It still classifies teamclaude's "temporarily limiting requests" reply as a quota error. The patch also applies to builds that already carry that phrase, and restarts the worker through `POST /api/admin/restart` when a file changed. `test-patch-claude-mem-quota.sh` covers the new cases.
+- **Docs:** README hook rows reworded. SETUP unchanged.
+
+Nothing to install beyond the `git pull`; start a new Claude Code session so the SessionStart hook patches and restarts the worker.
+
 ## v58 — 2026-12-20
 
 Default model Fable, ponytail for Codex sub-agents, and two Codex wrapper and test fixes.

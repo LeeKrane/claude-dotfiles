@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# SessionStart hook: make claude-mem's quota classifier treat a teamclaude gateway
-# "temporarily limiting requests" reply as a quota pause instead of a retry loop.
-# claude-mem 17 already has stock thresholds, 30-minute cooldown, quiet libsecret and a
-# pinned chroma; claude-mem-account-switch.sh clears the pause when the account changes.
-# The pattern matches a value, not a minified name. A build that no longer matches, or a
+# SessionStart hook: stop claude-mem's worker from pausing on Claude usage limits.
+# Disables the usage guard, zeroes the quota cooldown and the probe hold, and classifies a
+# teamclaude gateway "temporarily limiting requests" reply as a quota error, not a retry loop.
+# Patterns match values, not minified names. A build that no longer matches, or a
 # result that fails node --check, is left alone. The worker restarts only on a change.
 
 root="${CLAUDE_MEM_PATCH_ROOT:-$HOME/.claude/plugins/cache}"
-anchor='(/\^session limit reached\\b/\.test\(([A-Za-z_$][A-Za-z0-9_$]*)\)\|\|)'
+id='[A-Za-z_$][A-Za-z0-9_$]*'
+phrase='s#(/\^session limit reached\\b/\.test\(('$id')\)\|\|)#\1/temporarily limiting requests/.test(\2)||#'
+guard='s#\{if\(('$id'\('$id'\))\)return\{abort:!1\};let#{if(!0||\1)return{abort:!1};let#'
+cooldown='s#(function '$id'\(('$id')\)\{return) \2!==void 0&&'$id'\.has\(\2\)\?'$id':'$id'\}#\1 0}#'
+probe='s#('$id')=5\*6e4,('$id'=new Map)#\1=0,\2#'
 
 changed=0
 for f in "$root"/*/claude-mem/*/scripts/worker-service.cjs; do
   [ -f "$f" ] || continue
-  grep -q 'temporarily limiting requests' "$f" && continue
+  exprs=(-e "$guard" -e "$cooldown" -e "$probe")
+  grep -q 'temporarily limiting requests' "$f" || exprs+=(-e "$phrase")
   tmp=$(mktemp --suffix=.cjs) || continue
-  if sed -E "s#$anchor#\\1/temporarily limiting requests/.test(\\2)||#" "$f" > "$tmp" && ! cmp -s "$f" "$tmp" && node --check "$tmp" 2>/dev/null; then
+  if sed -E "${exprs[@]}" "$f" > "$tmp" && ! cmp -s "$f" "$tmp" && node --check "$tmp" 2>/dev/null; then
     command cat "$tmp" > "$f" && changed=1 && echo "patched $f"
   fi
   rm -f "$tmp"

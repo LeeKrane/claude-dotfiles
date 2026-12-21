@@ -20,7 +20,7 @@ Codex support: `harness/` and `hooks/adapt.sh` link these rules, skills, hooks a
 | `hooks/require-ponytail.sh`, `hooks/inject-ponytail-agent.sh` | PreToolUse hooks: deny code-file edits until `ponytail` is loaded; append a ponytail line to subagent prompts; `inject-ponytail-agent.sh` also runs as the Codex SubagentStart hook (self-authored; tests `test-require-ponytail.sh`, `test-inject-ponytail-agent.sh` print `ALL PASS`) |
 | `hooks/block-pdf-read.sh`, `hooks/test-block-pdf-read.sh` | PreToolUse Read/Bash hook: blocks the Read tool on PDFs and PDF-to-image tools (token saving: no page images or OCR in context), pointing at the `pdf2md` skill; the user lifts one blocked call by typing `allow pdf read` (self-authored; test prints `ALL PASS`) |
 | `hooks/inject-advisor.sh`, `hooks/log-advisor.sh`, `hooks/test-inject-advisor.sh`, `hooks/test-log-advisor.sh` | Advisor measurement hooks (never block): inject a "call advisor on non-trivial work" instruction into the main session; log per-turn counts to `state/advisor-metrics.jsonl` (self-authored; tests print `ALL PASS`). Design: `docs/superpowers/specs/2026-11-30-advisor-hooks-design.md` |
-| `hooks/patch-claude-mem-quota.sh` | SessionStart hook that makes claude-mem's quota classifier treat a gateway "temporarily limiting requests" reply as a quota pause (self-authored) |
+| `hooks/patch-claude-mem-quota.sh` | SessionStart hook that stops claude-mem's worker pausing on Claude usage limits: disables the usage guard, zeroes the quota cooldown, and classifies a gateway "temporarily limiting requests" reply as a quota error (self-authored) |
 | `hooks/test-patch-claude-mem-quota.sh` | Test for that hook: `bash ~/.claude/hooks/test-patch-claude-mem-quota.sh` prints `ALL PASS` |
 | `hooks/claude-mem-account-switch.sh` | SessionStart and UserPromptSubmit hook: when teamclaude's current account changes, clears claude-mem's quota pause and restarts the worker once (self-authored) |
 | `hooks/test-claude-mem-account-switch.sh` | Test for that hook: prints `ALL PASS` |
@@ -86,7 +86,7 @@ Codex support: `harness/` and `hooks/adapt.sh` link these rules, skills, hooks a
 
 | Hook | Command | Purpose | Needs |
 |---|---|---|---|
-| SessionStart | `bash ~/.claude/hooks/patch-claude-mem-quota.sh; bash ~/.claude/hooks/claude-mem-account-switch.sh` | Makes claude-mem's quota classifier treat a gateway "temporarily limiting requests" reply as a quota pause, then clears that pause when teamclaude changes account |
+| SessionStart | `bash ~/.claude/hooks/patch-claude-mem-quota.sh; bash ~/.claude/hooks/claude-mem-account-switch.sh` | Stops claude-mem's worker pausing on Claude usage limits (guard off, cooldown zero), then clears stale quota state when teamclaude changes account |
 | UserPromptSubmit | `bash ~/.claude/hooks/claude-mem-account-switch.sh` | Reads `teamclaude status --json` `.currentAccount`; on a change (first run counts) deletes `~/.claude-mem/quota-cooldown.json`, resets `quotaCooldown` and `lastError*` in `observer-health.json`, and restarts the worker once. No-op when teamclaude does not answer | bash, jq, flock, curl, teamclaude |
 | UserPromptSubmit | `codegraph prompt-hook` | Injects CodeGraph context into the prompt | codegraph |
 | PreToolUse (Bash) | `rtk hook claude` | Rewrites Bash calls through RTK for compact output | rtk |
