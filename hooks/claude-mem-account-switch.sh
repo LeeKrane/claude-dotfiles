@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart and UserPromptSubmit hook: when teamclaude's current account changes, clear
+# SessionStart and UserPromptSubmit hook: when teamclaude's Claude account changes, clear
 # claude-mem's quota pause (cooldown file, stale quota_exhausted health) and restart the
 # worker once so it forgets the old account's rate-limit windows. Silent; no-op when
 # teamclaude does not answer.
@@ -9,7 +9,7 @@ mkdir -p "$dir/state"
 exec 9>"$dir/state/account.lock"
 flock -n 9 || exit 0
 
-id=$(timeout 2 teamclaude status --json 2>/dev/null | jq -r '.currentAccount // empty' 2>/dev/null)
+id=$(timeout 2 teamclaude status --json 2>/dev/null | jq -r '.currentAccounts.anthropic // empty' 2>/dev/null)
 [ -n "$id" ] || exit 0
 [ "$id" = "$(command cat "$dir/state/last-account" 2>/dev/null)" ] && exit 0
 

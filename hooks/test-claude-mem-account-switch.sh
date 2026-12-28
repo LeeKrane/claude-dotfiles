@@ -5,7 +5,9 @@ fail=0
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/mem"
-printf '#!/bin/sh\n[ -n "$TC_FAIL" ] && exit 1\nprintf "{\\"currentAccount\\":\\"%%s\\"}" "$TC_ACCT"\n' > "$tmp/bin/teamclaude"
+printf '%s\n' '#!/bin/sh' '[ -n "$TC_FAIL" ] && exit 1' \
+  'a=null; [ -n "$TC_ACCT" ] && a="\"$TC_ACCT\""' \
+  'echo "{\"currentAccount\":\"${TC_ANY:-$TC_ACCT}\",\"currentAccounts\":{\"anthropic\":$a}}"' > "$tmp/bin/teamclaude"
 chmod +x "$tmp/bin/teamclaude"
 export PATH="$tmp/bin:$PATH" CLAUDE_MEM_DIR="$tmp/mem" CLAUDE_MEM_PATCH_NO_RESTART=1
 h="$tmp/mem/observer-health.json"
@@ -30,6 +32,13 @@ check "same account leaves quota state alone" "$(jq -r .lastErrorKind "$h")" "qu
 TC_ACCT=org1 bash "$hook"
 check "switched account clears quota state" "$(jq -c . "$h")" "$clean"
 check "stores the new account" "$(command cat "$tmp/mem/state/last-account")" "org1"
+
+dirty; TC_ANY=codex TC_ACCT=org1 bash "$hook"
+check "Codex switch is a no-op" "$(jq -r .lastErrorKind "$h")" "quota_exhausted"
+check "Codex switch keeps stored account" "$(command cat "$tmp/mem/state/last-account")" "org1"
+
+dirty; TC_ANY=codex2 TC_ACCT= bash "$hook"
+check "no current Claude account is a no-op" "$(jq -r .lastErrorKind "$h")" "quota_exhausted"
 
 dirty; TC_FAIL=1 bash "$hook"
 check "proxy failure is a no-op" "$(jq -r .lastErrorKind "$h")" "quota_exhausted"
