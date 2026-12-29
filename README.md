@@ -26,6 +26,7 @@ Codex support: `harness/` and `hooks/adapt.sh` link these rules, skills, hooks a
 | `skills/cleanup-session-codebase/` | `/cleanup-session-codebase` skill (self-authored) |
 | `skills/cleanup-whole-codebase/` | `/cleanup-whole-codebase` skill (self-authored) |
 | `skills/dotfiles-apply/` | `/dotfiles-apply` skill (self-authored) |
+| `skills/dotfiles-apply-remote/` | `/dotfiles-apply-remote` skill (self-authored) |
 | `skills/dotfiles-release/` | `/dotfiles-release` skill (self-authored) |
 | `skills/skill-scout/` | `skill-scout` skill (self-authored) |
 | `skills/repo-skills/` | `/repo-skills` skill (self-authored) |
@@ -122,6 +123,7 @@ Some skills are *repo-scoped*: vetted and wanted, but deliberately never install
 - `/cleanup-session-codebase` — reviews the session's diff and removes dead code, debug logging, and orphaned files/tests; double-checks every finding before deleting.
 - `/cleanup-whole-codebase` — same cleanup across the entire repo, not just the session's diff; double-checks every finding before deleting.
 - `/dotfiles-apply` — pulls the repo, then brings this machine up to date with any pending `CHANGELOG.md` versions.
+- `/dotfiles-apply-remote <host> [host…]` — does the same on other machines over SSH, without a Claude login there.
 - `/dotfiles-release` — after editing this repo, fetches the remote (refuses if a newer version exists upstream), bumps the version, drafts a `CHANGELOG.md` entry, syncs README/SETUP, commits, and pushes to `origin` (refusing to force if the remote moved).
 - `/pdf2md` — converts a PDF to Markdown with the local `anydoc` CLI, then a sonnet subagent removes layout noise (page furniture, glyph bullets, table-packed pages) without dropping content; the main thread verifies with a word diff against the raw conversion. The PDF itself is never read: `hooks/block-pdf-read.sh` blocks the Read tool on PDFs and PDF-to-image tools, and the user lifts it for one call by typing `allow pdf read`. Needs `anydoc` on PATH (NixOS dotfiles `pkgs/anydoc`).
 - `skill-scout` — vets named skills/plugins, or picks from a findskills.org/skills.sh search, on what they do: per candidate a short Pros / Cons / Conflicts (against installed skills, hooks, CLAUDE.md) / SkillSpector security block, then asks global skill, repo skill (registered in REPO-SKILLS.md) or skip, then offers only the integrations that fit: a hook, a global CLAUDE.md line, or a project CLAUDE.md line for repo skills. Also `/skill-scout`.

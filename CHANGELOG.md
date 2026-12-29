@@ -2,6 +2,15 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v61 — 2026-12-29
+
+New skill to update other machines over SSH.
+
+- **Skills:** added `/dotfiles-apply-remote <host> [host…]` (`skills/dotfiles-apply-remote/`, self-authored). It follows `/dotfiles-apply` on each host over SSH, driven from the current session, so the host needs no Claude login. Only the `git pull` uses agent forwarding (`ssh -A`). Steps that need `sudo`, a login or a terminal UI are listed as manual follow-up. It runs only when invoked explicitly and is not linked into Codex.
+- **Docs:** README skill table and command list updated. SETUP.md unchanged.
+
+Nothing to install beyond the `git pull`.
+
 ## v60 — 2026-12-29
 
 Removed claude-mem and the advisor, default model Opus, and a rule for Codex sub-agents.
