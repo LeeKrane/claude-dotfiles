@@ -2,6 +2,20 @@
 
 Integer versions. Newest first. Local installed version lives in `.dotfiles-version` (gitignored).
 
+## v60 — 2026-12-29
+
+Removed claude-mem and the advisor, default model Opus, and a rule for Codex sub-agents.
+
+- **Plugins:** removed plugin `claude-mem@thedotmack` and marketplace `thedotmack` (thedotmack/claude-mem) from `settings.json`. Seven plugins remain, five of them enabled.
+- **Hooks:** removed `hooks/patch-claude-mem-quota.sh`, `hooks/claude-mem-account-switch.sh`, `hooks/claude-mem-codex.sh`, `hooks/inject-advisor.sh` and `hooks/log-advisor.sh` with their tests. `settings.json` no longer registers any SessionStart, Stop or SubagentStop hook; UserPromptSubmit keeps only `codegraph prompt-hook`.
+- **Settings:** `model` changed from `fable` to `opus`. Removed `advisorModel` and the env variable `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL`. Added `autoMode.allow` with `$defaults` and a rule that allows `codex exec --approve-for-me` when the user asked for Codex instead of sub-agents.
+- **CLAUDE.md:** the sub-agent section says how to run Codex in place of sub-agents: newest Astra for opus, Sol for sonnet, Luna for haiku.
+- **Codex:** `harness/codex/overrides` no longer adds the MCP server `claude-mem`, and `harness/claude-mem-mcp.sh` is removed with its test. `harness/codex/hooks.json` drops the four claude-mem hooks (SessionStart, UserPromptSubmit, PostToolUse, Stop). `harness/run.sh` drops the exception for claude-mem's observer `app-server`. `harness/verify.sh` checks for `codegraph` only.
+- **Update audit:** `audit/` no longer tracks claude-mem or checks its patch anchor.
+- **Docs:** removed the advisor plan and spec from `docs/superpowers/`. `REPO-SKILLS.md`: `frontend-design` covers impeccable only, and usage reviews read session transcripts. README, SETUP.md and `docs/update-audit-ci.md` updated.
+
+Nothing new to install. On other machines: `/dotfiles-apply` uninstalls `claude-mem@thedotmack`, removes the `thedotmack` marketplace and its plugin cache, and runs `harness/sync.sh`, which takes the claude-mem hooks out of `~/.codex/hooks.json`; if Codex asks, trust the remaining hooks again (`/hooks`). Stop a claude-mem worker that is still running. `~/.claude-mem` (the recorded memories) and `state/advisor-metrics.jsonl` are no longer used; delete them only if you do not want to keep the data. Then restart Claude Code.
+
 ## v59 — 2026-12-21
 
 claude-mem's worker no longer pauses on Claude usage limits.

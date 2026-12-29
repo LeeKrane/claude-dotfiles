@@ -18,16 +18,6 @@
    "impact": "Go trim-2 proxy is separate from the plugin."
   },
   {
-   "id": "claude-mem",
-   "kind": "tag",
-   "repo": "thedotmack/claude-mem",
-   "tagPrefix": "v",
-   "plugin": "claude-mem@thedotmack",
-   "impact": "hooks/patch-claude-mem-quota.sh anchor; telemetry vs DO_NOT_TRACK in settings.json.",
-   "anchorFile": "plugin/scripts/worker-service.cjs",
-   "anchor": "/^session limit reached\\b/.test("
-  },
-  {
    "id": "impeccable",
    "kind": "tag",
    "repo": "pbakaus/impeccable",
@@ -72,7 +62,7 @@
    "kind": "nix-npm",
    "npm": "@karpeleslab/teamclaude",
    "nix": "pkgs/teamclaude/package.nix",
-   "impact": "hooks/claude-mem-account-switch.sh:12 reads .currentAccount; quota patch overlap; SETUP.md version pin."
+   "impact": "SETUP.md version pin."
   },
   {
    "id": "caveman-cli",

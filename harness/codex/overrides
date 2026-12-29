@@ -1,6 +1,5 @@
 project_doc_fallback_filenames=["CLAUDE.md"]
 mcp_servers.codegraph.command="codegraph"
 mcp_servers.codegraph.args=["serve","--mcp"]
-mcp_servers.claude-mem.command="$HOME/.claude/harness/claude-mem-mcp.sh"
 features.code_mode=true
 features.memories=true

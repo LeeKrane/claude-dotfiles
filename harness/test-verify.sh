@@ -51,7 +51,7 @@ EOF
   chmod +x "$T/bin/codex" "$T/bin/rtk"
 
   { grep '^## ' "$REPO/harness/AGENTS.md"; echo '- alpha: does alpha (file: r0/alpha/SKILL.md)'; } >"$STUB_DIR/prompt.txt"
-  printf 'codegraph  enabled\nclaude-mem  enabled\n' >"$STUB_DIR/mcp.txt"
+  printf 'codegraph  enabled\n' >"$STUB_DIR/mcp.txt"
   printf 'hooks    stable    true\ncode_mode                                under development  true\ncode_mode_only                           under development  false\n' >"$STUB_DIR/features.txt"
   printf '[hooks.state."%s/hooks.json:pre_tool_use:0:0"]\ntrusted_hash = "sha256:abc"\n' "$CODEX_HOME" >"$CODEX_HOME/config.toml"
   bash "$H/sync.sh" >/dev/null
@@ -143,7 +143,7 @@ test_code_mode_two_columns_ok() {
 }
 test_mcp_error_text_fails() {
   : >"$STUB_DIR/mcp.txt"
-  echo 'error: codegraph and claude-mem unreachable' >"$STUB_DIR/mcp.err"
+  echo 'error: codegraph unreachable' >"$STUB_DIR/mcp.err"
   run
   failed mcp
 }
@@ -168,7 +168,7 @@ test_guard_rtk_no_rewrite_fails() {
   run
   failed guard-rtk
 }
-test_mcp_missing_fails() { echo 'codegraph  enabled' >"$STUB_DIR/mcp.txt"; run; failed mcp; }
+test_mcp_missing_fails() { echo 'other  enabled' >"$STUB_DIR/mcp.txt"; run; failed mcp; }
 test_hooks_feature_off_fails() { echo 'hooks    stable    false' >"$STUB_DIR/features.txt"; run; failed hooks-enabled; }
 
 test_guard_not_first_fails() {

@@ -49,7 +49,6 @@ async function resolve(c){
         if(cm){r.note=cm.ahead_by+' commits';r.commits=cm.commits.slice(-15).map(x=>x.commit.message.split('\n')[0]);r.links.push('https://github.com/'+c.repo+'/compare/'+a+'...'+b)}
         const rel=tryit(()=>ghj('repos/'+c.repo+'/releases/tags/'+b));
         if(rel?.body)r.detail=rel.body;
-        if(c.anchor)r.anchor=tryit(()=>raw(c.repo,c.anchorFile+'?ref='+b).includes(c.anchor));
       }
     }else if(c.kind==='path'){
       const pin=(base.plugins[c.id]?.sha)||base.pins[c.id];r.current=pin;
@@ -92,7 +91,7 @@ async function resolve(c){
 function hookTests(){
   const dir=join(root,'hooks');
   return readdirSync(dir).filter(f=>/^test-.*\.sh$/.test(f)).sort().map(f=>{
-    try{execFileSync('bash',[join(dir,f)],{stdio:'pipe',timeout:120000,env:{...process.env,CLAUDE_MEM_PATCH_NO_RESTART:'1'}});return [f,'pass']}
+    try{execFileSync('bash',[join(dir,f)],{stdio:'pipe',timeout:120000});return [f,'pass']}
     catch(e){return [f,'FAIL '+String(e.stdout||e.stderr||e.message).trim().split('\n').slice(-2).join(' / ').slice(0,200)]}
   });
 }
@@ -119,7 +118,6 @@ L.push('');
 for(const r of updates){
   L.push('## '+r.id+': '+r.current+' -> '+r.latest,'');
   if(r.c.impact)L.push('Check locally: '+r.c.impact,'');
-  if(r.anchor!==undefined)L.push('claude-mem quota-patch anchor present in new bundle: **'+r.anchor+'**','');
   if(r.enabled===false)L.push('Currently disabled: keep it disabled after updating.','');
   if(r.prs?.length)L.push('Open nixos-dotfiles PRs: '+r.prs.map(p=>p.url).join(', '),'');
   if(r.links.length)L.push(r.links.map(l=>'- '+l).join('\n'),'');

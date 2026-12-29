@@ -87,7 +87,6 @@ Verify: `claude mcp list` shows `codegraph`.
 ```
 claude plugin marketplace add JuliusBrussee/caveman
 claude plugin marketplace add obra/superpowers
-claude plugin marketplace add thedotmack/claude-mem
 claude plugin marketplace add pbakaus/impeccable
 claude plugin marketplace add guillaumemeyer/watermarks-remover
 ```
@@ -95,7 +94,6 @@ claude plugin marketplace add guillaumemeyer/watermarks-remover
 ```
 claude plugin install caveman@caveman
 claude plugin install superpowers@superpowers-dev
-claude plugin install claude-mem@thedotmack
 claude plugin install impeccable@impeccable
 claude plugin install watermarks-remover@watermarks-remover
 claude plugin install security-guidance@claude-plugins-official
@@ -105,7 +103,7 @@ claude plugin install skill-creator@claude-plugins-official
 
 (`claude-plugins-official` ships with Claude Code — no `marketplace add` needed.)
 
-Verify: `claude plugin list` shows all 8: 6 enabled, `impeccable` and `skill-creator` disabled (`enabledPlugins: false` in `settings.json`).
+Verify: `claude plugin list` shows all 7: 5 enabled, `impeccable` and `skill-creator` disabled (`enabledPlugins: false` in `settings.json`).
 
 Note: watermarks-remover patches `settings.json` on install (adds `env.WATERMARKS_HOOK_MODE`, writes a `settings.json.bak-wm` backup). The key is already tracked, so there should be no diff. If `git -C ~/.claude status --short` shows `settings.json` modified afterwards, inspect the diff; discard with `git -C ~/.claude checkout -- settings.json` unless the change is wanted. `settings.json.bak-wm` is gitignored and can be deleted.
 
@@ -184,7 +182,7 @@ Only the `codex` on `PATH` gets the overrides and the environment scrub. On NixO
 9. **Two at once.** Two pending handoffs for Codex in one repo: `agent switch codex` lists both goals; pick one. A second `agent switch codex` takes the other without asking. A handoff written for Claude never shows in that list.
 10. **Parallel review.** With Claude still working in a repo, hand a review of its diff to Codex. Codex reviews, changes nothing it was not asked to, and hands the result back.
 11. **Manual-only skill.** In Codex, `$to-spec` runs the skill, and `/skills` shows `ponytail` [if `$to-spec` is not found: type `follow ~/.claude/skills/to-spec/SKILL.md`].
-12. **Tools.** In Codex: a memory search returns a note from a past Claude session; `/mcp` lists codegraph and claude-mem; a `git status` call shows as `rtk git status`.
+12. **Tools.** In Codex: `/mcp` lists codegraph; a `git status` call shows as `rtk git status`.
 
 **Optional lines for `~/.codex/config.toml`** (your choice): `sandbox_mode = "workspace-write"`, and under `[sandbox_workspace_write]`: `network_access = true` and `writable_roots = ["~/.local/share/rtk"]`. The last one lets RTK record its savings from inside the sandbox.
 
@@ -198,15 +196,14 @@ Only the `codex` on `PATH` gets the overrides and the environment scrub. On NixO
 
 Claude-only, with what replaces it:
 
-- advisor, statusline, output styles: nothing.
+- statusline, output styles: nothing.
 - Code Mode: `harness/codex/overrides` switches it on (`features.code_mode=true`); Codex 0.174.0 marks it under development. The guard was seen blocking a shell call and an `apply_patch` made through the exec tool on 2026-12-20; `agent verify codex --live` re-checks it after a Codex update.
-- Memory: `harness/codex/overrides` switches on Codex's own memory (`features.memories=true`). Codex summarises finished chats in the background on the Codex quota and adds the result to new sessions. The store is `~/.codex/memories*`, per machine and apart from claude-mem: Claude does not see it, and Codex sessions are still not recorded in claude-mem.
-- the hooks that enforce ponytail, inject the advisor and ponytail into sub-agents, log the advisor (`log-advisor.sh`), switch the claude-mem account and patch its quota (`patch-claude-mem-quota.sh`): the prose rules carry over, the enforcement does not.
+- Memory: `harness/codex/overrides` switches on Codex's own memory (`features.memories=true`). Codex summarises finished chats in the background on the Codex quota and adds the result to new sessions. The store is `~/.codex/memories*`, per machine: Claude does not see it.
+- the hooks that enforce ponytail and inject it into sub-agents: the prose rules carry over, the enforcement does not.
 - the PDF guard: the `pdf2md` skill is linked, nothing blocks a direct read.
 - watermark cleaning after writes: the pre-commit hook still runs.
 - the Read/Grep denies for `node_modules`, `dist`, `.nuxt`, `.output`, `.data`, `.cache`: nothing.
 - claude.ai connectors (Linear, Docs): nothing.
-- claude-mem: search, and recording through four hooks (`hooks/claude-mem-codex.sh` on SessionStart, UserPromptSubmit, PostToolUse and Stop). The hooks send the session to the local claude-mem worker and do nothing when it is not running; Claude Code starts it. `CLAUDE_MEM_PROVIDER_BY_SOURCE` in `~/.claude-mem/settings.json` is `{"codex":"codex"}`, so the worker summarises Codex sessions through the Codex login and not through Claude. Set that key once per machine: `jq '.CLAUDE_MEM_PROVIDER_BY_SOURCE = "{\"codex\":\"codex\"}"'` into a temp file, then move it over the settings file. Without the key, Codex sessions are summarised by Claude on the Claude account.
 - ponytail for sub-agents: `hooks/inject-ponytail-agent.sh` runs on SubagentStart and prints the ponytail line for sub-agents that may write code (not for `explorer`, `Plan`, investigators and reviewers). After a sync that adds it, trust the new hook in Codex.
 - model tiers for sub-agents: Codex picks; an optional `[agents]` default in `config.toml` is your choice.
 
@@ -235,12 +232,8 @@ Limits in both agents: the `.env` guard matches literal path tokens only, and `~
 ```
 jq --version && rtk --version && codegraph --version
 bash ~/.claude/hooks/test-block-env-access.sh   # prints ALL PASS
-bash ~/.claude/hooks/test-patch-claude-mem-quota.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-require-ponytail.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-inject-ponytail-agent.sh   # prints ALL PASS
-bash ~/.claude/hooks/test-claude-mem-account-switch.sh   # prints ALL PASS
-bash ~/.claude/hooks/test-inject-advisor.sh   # prints ALL PASS
-bash ~/.claude/hooks/test-log-advisor.sh   # prints ALL PASS
 bash ~/.claude/hooks/test-block-pdf-read.sh   # prints ALL PASS
 teamclaude status
 claude mcp list
@@ -250,10 +243,9 @@ claude plugin list
 Then start `claude` in any directory and confirm:
 
 - statusline renders
-- `/advisor` prints `Advisor: Opus 5.5` (needs `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL=1` from `settings.json`)
 - `/council-review`, `/repo-skills`, `/handoff`, `/dotfiles-release`, `/pdf2md`, `/to-spec`, `/spec-review` appear in the slash-command list, and `/cleanup-session-codebase`, `/context-audit`, `/wayfinder`, `/wizard`, `/codebase-design`, `/triage` do not (turned off by `skillOverrides`)
 - `git -C ~/.claude status --short` is empty
-- `autoMode` (auto-mode environment context) is not tracked; `permissions.defaultMode: auto` in `settings.json` is, so auto mode is on by default — run auto-mode setup on this machine if prompted
+- `autoMode.environment` (auto-mode environment context) is not tracked; `autoMode.allow` and `permissions.defaultMode: auto` in `settings.json` are, so auto mode is on by default — run auto-mode setup on this machine if prompted
 
 ## 8. Record the installed dotfiles version
 

@@ -93,7 +93,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-09-25 re-vet by skill-scout + full council (supersedes the earlier "operator-approved" entry). SkillSpector 2.12.0 `--no-llm`: score 0, no findings. Full line-by-line manual read at Pin: single-file markdown, no scripts, network, credentials or anti-refusal; no instruction to initiate contact (§174 TKG). Intent: all aspects, this repo only
 - Enable: shallow-fetch Pin into a scratch dir, copy `skills/hormozi-offer` to `<project>/.claude/skills/hormozi-offer`, remove scratch (fast path: copy `~/.cache/skill-scout/2026-09-25/hormozi-skills/skills/hormozi-offer` if its HEAD equals Pin and its tree is clean)
 - Cost: 81 tok always-on when enabled (only in sessions inside that repo); ≈3.05k tok on invocation, single SKILL.md
-- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if session transcripts show zero invocations
 
 ## pricing-strategy
 
@@ -108,7 +108,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-09-25 re-vet by skill-scout + full council (supersedes the earlier "operator-approved" entry). SkillSpector 2.12.0 `--no-llm`: score 0, no findings. Full line-by-line manual read at Pin: single-file markdown, no scripts, network, credentials or anti-refusal; no instruction to initiate contact (§174 TKG). Intent: all aspects, this repo only
 - Enable: shallow-fetch Pin into a scratch dir, copy `skills/pricing-strategy` to `<project>/.claude/skills/pricing-strategy`, remove scratch (fast path: copy `~/.cache/skill-scout/2026-09-25/hormozi-skills/skills/pricing-strategy` if its HEAD equals Pin and its tree is clean)
 - Cost: 86 tok always-on when enabled (only in sessions inside that repo); ≈1.39k tok on invocation, single SKILL.md
-- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if session transcripts show zero invocations
 
 ## business-model
 
@@ -123,7 +123,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-09-25 re-vet by skill-scout + full council (supersedes the earlier "operator-approved" entry). SkillSpector 2.12.0 `--no-llm`: score 0, no findings. Full line-by-line manual read at Pin: single-file markdown, no scripts, network, credentials or anti-refusal; no instruction to initiate contact (§174 TKG). Intent: all aspects, this repo only
 - Enable: shallow-fetch Pin into a scratch dir, copy `skills/business-model` to `<project>/.claude/skills/business-model`, remove scratch (fast path: copy `~/.cache/skill-scout/2026-09-25/hormozi-skills/skills/business-model` if its HEAD equals Pin and its tree is clean)
 - Cost: 67 tok always-on when enabled (only in sessions inside that repo); ≈1.38k tok on invocation, single SKILL.md
-- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if session transcripts show zero invocations
 
 ## objection-destroyer
 
@@ -138,7 +138,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-09-25 re-vet by skill-scout + full council (supersedes the earlier "operator-approved" entry). SkillSpector 2.12.0 `--no-llm`: score 0, no findings. Full line-by-line manual read at Pin: single-file markdown, no scripts, network, credentials or anti-refusal; no instruction to initiate contact (§174 TKG). Intent: all aspects, this repo only
 - Enable: shallow-fetch Pin into a scratch dir, copy `skills/objection-destroyer` to `<project>/.claude/skills/objection-destroyer`, remove scratch (fast path: copy `~/.cache/skill-scout/2026-09-25/hormozi-skills/skills/objection-destroyer` if its HEAD equals Pin and its tree is clean)
 - Cost: 82 tok always-on when enabled (only in sessions inside that repo); ≈1.31k tok on invocation, single SKILL.md
-- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on alexsmedile/hormozi-skills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if session transcripts show zero invocations
 
 ## marketing-council
 
@@ -153,7 +153,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-09-25 re-vet by skill-scout + full council (supersedes the earlier "operator-approved" entry, whose advisor dossiers were only grepped). SkillSpector 2.12.0 `--no-llm`: score 3/LOW, one finding EA3 on `evals/evals.json` with no line or message = false positive (test fixture, never loaded at runtime, read in full). Full line-by-line manual read of all 14 files at Pin: markdown only; only network use is the optional research pass via built-in web search; "cold outreach" appears only as a description of Hormozi's Core Four in `references/advisors/alex-hormozi.md:9`, never as an instruction (§174 TKG). Council: PARTIAL overlap with global council-review on "council" triggers → manual-only. Intent: council review aspect only, this repo only
 - Enable: shallow-fetch Pin into a scratch dir, copy `skills/marketing-council` to `<project>/.claude/skills/marketing-council`, remove scratch (fast path: copy `~/.cache/skill-scout/2026-09-25/marketingskills/skills/marketing-council` if its HEAD equals Pin and its tree is clean). Never install the `marketing-skills` plugin: it pulls all 50 skills in the repo
 - Cost: 0 always-on (manual-only via Setup); invoked: SKILL.md ≈3.1k tok + ≈1-1.2k per seated advisor (≈3-6k for a 3-5 advisor session; all 12 ≈12.7k)
-- Refresh: re-run skill-scout on coreyhaines31/marketingskills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on coreyhaines31/marketingskills, diff against Pin, re-vet notes above, bump Pin; usage review 2026-10-16 — remove the entry if session transcripts show zero invocations
 - Setup:
   - config: `{"skillOverrides": {"marketing-council": "user-invocable-only"}}` — hides it from the model so "council this" keeps reaching global council-review; `/marketing-council` still works when typed
   - manual: smoke test — in that repo, "council this" runs council-review; `/marketing-council should we raise prices?` seats 3-5 advisors and ends with a chair synthesis
@@ -193,7 +193,7 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 - Vetted: 2026-10-08, skill-scout (council skipped at user request), project-scope. SkillSpector `--no-llm`: 12/LOW, SAFE; only finding RP1 (MEDIUM) unpinned `npx -y @firecrawl/anydoc` at SKILL.md:14-16 = real, resolved by the local edit to the Nix-pinned `anydoc`. Manual read of the single 26-line SKILL.md: no exec beyond the CLI, no credential handling; rule 5 `--ocr hosted` uploads the whole document to Firecrawl, edited to ask the user first. Usage: 0 of 267 prompts mention office formats; user wants it anyway, repos chosen later
 - Enable: copy `~/.claude/vendor/convert-documents-to-markdown/` to `<project>/.claude/skills/convert-documents-to-markdown/`. Upstream at Pin is the provenance reference only; its unedited SKILL.md calls unpinned npx and auto-suggests hosted OCR, so never install it directly
 - Cost: ≈75 tok always-on when enabled (only in that repo); ≈550 tok on invocation, single SKILL.md, plus the converted Markdown
-- Refresh: re-run skill-scout on firecrawl/anydoc, diff upstream SKILL.md against Pin, reapply the edits listed in the vendored copy's provenance comment, bump Pin; bump `pkgs/anydoc` alongside; usage review 2026-11-08 — remove the entry if claude-mem shows zero invocations
+- Refresh: re-run skill-scout on firecrawl/anydoc, diff upstream SKILL.md against Pin, reapply the edits listed in the vendored copy's provenance comment, bump Pin; bump `pkgs/anydoc` alongside; usage review 2026-11-08 — remove the entry if session transcripts show zero invocations
 - Setup:
   - manual: rebuild the dotfiles (`/dotfiles-apply`) so `anydoc` is on PATH; check with `! anydoc --version` (expect 0.2.4)
   - manual: optional `FIRECRAWL_API_KEY` in the shell profile, only for higher hosted-OCR limits
@@ -251,14 +251,14 @@ Signals, Global state, Source, Pin, Vetted, Enable (for `plugin` type: a literal
 
 ## frontend-design
 
-- Type: plugin (`impeccable@impeccable`, disabled globally since v42; plus the `claude-mem@thedotmack` skill `design-is`, whose plugin stays enabled)
+- Type: plugin (`impeccable@impeccable`, disabled globally since v42)
 - Path: n/a
-- Depends: impeccable plugin enabled in the project (the Enable key below does this; `design-is` needs nothing, claude-mem is enabled globally)
-- What: UI design, critique, polish and design-system work (impeccable); Dieter Rams design audit that hands off a plan (claude-mem design-is)
+- Depends: impeccable plugin enabled in the project (the Enable key below does this)
+- What: UI design, critique, polish and design-system work (impeccable)
 - Signals: user asks to design, redesign, critique, audit or polish a UI (required: enabling runs a native binary and hooks, so a file signal alone is not enough); supporting: frontend deps in `package.json` (`react`, `vue`, `svelte`, `next`, `astro`, `tailwindcss`), `*.css`/`*.html`/component dirs
-- Global state: `impeccable@impeccable: false` in `settings.json` `enabledPlugins` since v42 (2026-11-30), so its skill and its 3 hooks do not run anywhere until a project enables it. `claude-mem:design-is` is listed in every session already, since plugin skills ignore `skillOverrides`
-- Source: impeccable marketplace (https://github.com/pbakaus/impeccable) and thedotmack marketplace
-- Pin: impeccable 4.12.1 (`d0a9235405a0e7878f6dc674679806d580fd5d8e`, engine pin 0.1.33), claude-mem 17.1.1; skill names verified 2026-12-01
+- Global state: `impeccable@impeccable: false` in `settings.json` `enabledPlugins` since v42 (2026-11-30), so its skill and its 3 hooks do not run anywhere until a project enables it.
+- Source: impeccable marketplace (https://github.com/pbakaus/impeccable)
+- Pin: impeccable 4.12.1 (`d0a9235405a0e7878f6dc674679806d580fd5d8e`, engine pin 0.1.33); skill names verified 2026-12-01
 - Vetted: 2026-12-01 read of the 4.12.1 plugin files (skill, 45 reference files, 5 agents, `hooks/hooks.json`, launcher), Opus peer review and council review; comparison at `~/Downloads/unslop-vs-impeccable.md`. Engine binary not inspected. Launcher checks a downloaded or version-pinned engine against `scripts/engine-checksums.txt` and fails closed, but runs `IMPECCABLE_BIN` with no check and an unversioned `~/.impeccable/bin/impeccable` or `impeccable` on PATH after a version handshake only
 - Enable: `{"enabledPlugins": {"impeccable@impeccable": true}}`
 - Cost: about 300 tok always-on when enabled; plus hook latency: SessionStart (5 s limit), PostToolUse on every `Edit|Write` (5 s limit; the detector then scans only design files) and Stop "deep pass" (30 s limit). Invoked: SKILL.md ≈3k tok + one reference file per command + `craft-floor.md` before UI edits; `critique` or new-work runs read tens of KB

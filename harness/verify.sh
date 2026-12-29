@@ -61,7 +61,7 @@ done
 if [ -z "$bad" ]; then ok skills; else fail skills "$bad"; fi
 
 m=$(codex mcp list 2>/dev/null)
-if grep -qw codegraph <<<"$m" && grep -qw claude-mem <<<"$m"; then ok mcp; else fail mcp "codegraph or claude-mem not listed"; fi
+if grep -qw codegraph <<<"$m"; then ok mcp; else fail mcp "codegraph not listed"; fi
 
 features=$(codex features list 2>/dev/null) || features=
 feature_on() { grep -Eq "^$1[[:space:]](.*[[:space:]])?true[[:space:]]*\$" <<<"$features"; }

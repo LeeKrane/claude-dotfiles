@@ -40,11 +40,6 @@ test_overrides_passed() {
   [ "$(sed '1,/^---ARGS---$/d' <<<"$out")" = "$want" ]
 }
 
-test_claude_mem_observer_isolated() {
-  out=$(CODEX_HOME="$T/claude-mem-codex-app-server-ABC123/codex-home" run app-server --listen stdio://)
-  [ "$(sed '1,/^---ARGS---$/d' <<<"$out")" = "$(printf '%s\n' app-server --listen stdio://)" ]
-}
-
 test_regular_app_server_keeps_overrides() {
   out=$(CODEX_HOME="$T/codex-home" run app-server --listen stdio://)
   grep -qx 'a=1' <<<"$out"
